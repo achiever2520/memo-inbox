@@ -1,0 +1,25 @@
+{
+  "name": "메모 인박스 — 생각나는 대로 던지는 곳",
+  "short_name": "메모 인박스",
+  "description": "생각나는 대로 한 줄 던지면 알아서 꼬리표가 붙는 초고속 메모 인박스. 폰과 노트북이 실시간으로 이어집니다.",
+  "lang": "ko",
+  "dir": "ltr",
+  "id": "/memo-inbox/",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": ["standalone", "minimal-ui", "browser"],
+  "orientation": "portrait-primary",
+  "background_color": "#F4F6F9",
+  "theme_color": "#3182F6",
+  "categories": ["productivity", "utilities"],
+  "icons": [
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" },
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "메모 쓰기", "url": "./?write=1" }
+  ]
+}
