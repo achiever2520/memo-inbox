@@ -108,6 +108,18 @@ def mobile(browser):
     modal_on = page.is_visible("#authModal")
     has_form = page.is_visible("#authEmail") and page.is_visible("#authPw")
     check("로그인 모달 오픈", modal_on and has_form, f"modal={modal_on} form={has_form}")
+    # 카카오 버튼
+    k = page.locator("#kakaoBtn")
+    check("모바일: 카카오 버튼 보임", k.is_visible(), k.inner_text().strip() if k.count() else "없음")
+    check("모바일: 카카오 버튼 문구", "카카오로 1초 시작" in k.inner_text(), k.inner_text().strip())
+    check("모바일: 카카오 버튼 #FEE500", k.evaluate("e => getComputedStyle(e).backgroundColor") == "rgb(254, 229, 0)",
+          k.evaluate("e => getComputedStyle(e).backgroundColor"))
+    check("모바일: '또는 이메일로' 구분선", page.is_visible(".or-line") and "또는 이메일로" in page.inner_text(".or-line"))
+    y_k, y_t, y_e = (k.bounding_box()["y"], page.locator(".authtabs").bounding_box()["y"],
+                     page.locator("#authEmail").bounding_box()["y"])
+    check("모바일: 카카오가 최상단(버튼<탭<이메일)", y_k < y_t < y_e, f"{y_k:.0f} < {y_t:.0f} < {y_e:.0f}")
+    check("모바일: 로그인 모달 화면 안에 들어옴",
+          page.evaluate("() => document.querySelector('#authModal .modal-card').getBoundingClientRect().bottom <= window.innerHeight + 1"))
     page.screenshot(path=os.path.join(SHOTS, "mobile_login.png"))
     page.click("#authClose")
     page.wait_for_timeout(250)
@@ -170,6 +182,9 @@ def desktop(browser):
     page.click("#authBtn")
     page.wait_for_timeout(400)
     check("데스크톱: 로그인 모달 오픈", page.is_visible("#authModal") and page.is_visible("#authEmail"))
+    check("데스크톱: 카카오 버튼 보임", page.is_visible("#kakaoBtn")
+          and page.locator("#kakaoBtn").evaluate("e => getComputedStyle(e).backgroundColor") == "rgb(254, 229, 0)")
+    page.screenshot(path=os.path.join(SHOTS, "desktop_login.png"))
     page.click("#authClose")
     page.wait_for_timeout(200)
 
