@@ -16,7 +16,7 @@
 | 목록 | 오늘/어제/날짜별 타임라인, 📌 고정 그룹, 완료한 `#할일`은 흐리게 취소선 |
 | 조작 | `⋯` 시트에서 내용 수정 · 꼬리표 추가/해제 · 고정 · 복사 · 삭제(두 번 눌러 확인), `#할일`은 카드 왼쪽 동그라미로 완료 체크 |
 | 검색 | 헤더 🔍 또는 `/` 키. 본문·꼬리표 동시 검색 |
-| 동기화 | Supabase 이메일 로그인. 기기 간 항목 단위 병합(삭제 기록 포함), 창을 다시 보면 자동으로 최신화 |
+| 동기화 | Supabase 로그인 — **카카오로 1초 시작**(`#FEE500`, OAuth) 또는 이메일 로그인. 기기 간 항목 단위 병합(삭제 기록 포함), 창을 다시 보면 자동으로 최신화 |
 | 설치 | `manifest.json` + 서비스 워커 → 아이폰·안드로이드 홈 화면, PC 크롬 앱 설치 |
 | 테마 | 라이트/다크 자동, 390px 폰 1단 · 1024px 이상 2단(입력+필터 / 타임라인) 반응형 |
 
@@ -41,7 +41,13 @@
   1. `auth.updateUser({ data: { memo_inbox_items } })` — 계정 메타데이터. 테이블이 없어도 항상 동작.
   2. `public.memo_inbox` 테이블 upsert — 있으면 2차 백업, 없으면(PGRST205) 조용히 건너뜀.
 - 로그인 시 테이블 → 메타데이터 순으로 읽어 **항목 단위로 병합**(`id`별 최신 `upd`, 삭제는 90일 tombstone). 다른 기기에서 바꾼 내용은 창이 다시 보일 때·25초마다 확인한다.
-- 2026-12-03 확인: 이메일 로그인 켜짐, **가입 즉시 로그인**(`mailer_autoconfirm: true`), Google 제공자는 꺼짐. `memo_inbox` 테이블은 아직 없음 → 지금은 메타데이터로 동작.
+- 2026-12-03 확인: 이메일 로그인 켜짐, **가입 즉시 로그인**(`mailer_autoconfirm: true`), **카카오 제공자 켜짐**, Google 제공자는 꺼짐. `memo_inbox` 테이블은 아직 없음 → 지금은 메타데이터로 동작.
+
+### 카카오 로그인 (2026-12-03 추가)
+
+- 로그인 모달 최상단에 `카카오로 1초 시작`(`#FEE500`) 버튼 → `supabase.auth.signInWithOAuth({ provider:'kakao', options:{ redirectTo:'https://achiever2520.github.io/memo-inbox/' } })`, 그 아래 `또는 이메일로` 구분선 → 기존 로그인/회원가입 탭.
+- 취소하거나 실패해서 `#error=…`로 돌아오면 모달을 다시 열어 한국어로 안내하고 해시는 지운다(`handleOAuthReturn`).
+- **Supabase 대시보드 Authentication → URL Configuration → Redirect URLs**에 `https://achiever2520.github.io/memo-inbox/**`가 있어야 로그인 후 이 페이지로 돌아온다(없으면 `Site URL`로 떨어진다).
 
 ### `memo_inbox` 테이블 (선택, 만들면 2차 백업 활성화)
 
@@ -59,7 +65,7 @@ create policy "own memo update" on public.memo_inbox for update using (auth.uid(
 
 ## 배포 (GitHub Pages / Vercel 등 정적 호스팅)
 
-**라이브**: https://achiever2520.github.io/memo-inbox/ — 저장소 `achiever2520/memo-inbox`(public), `main`·`gh-pages` 두 브랜치에 같은 내용이 올라가 있고 Pages는 `gh-pages` 루트를 서빙한다(커밋 `f12b41c`, 2026-12-03 배포).
+**라이브**: https://achiever2520.github.io/memo-inbox/ — 저장소 `achiever2520/memo-inbox`(public), `main`·`gh-pages` 두 브랜치에 같은 내용이 올라가 있고 Pages는 `gh-pages` 루트를 서빙한다(최근 커밋 `4b1377a` 카카오 로그인 버튼, 2026-12-03).
 
 `sw.js`·`manifest.json`이 `./` 기준 상대 경로라서 하위 경로 배포도 된다.
 
@@ -75,9 +81,10 @@ git push -u origin main && git push origin main:gh-pages
 ## 검증 결과 (2026-12-03)
 
 - `verify.py`: **28/28 PASS** — 모바일 390×844, 데스크톱 1280×800에서 입력·자동 태그·필터·검색·완료·고정·태그 수정·삭제·새로고침 유지, 가로 넘침 없음, 콘솔 오류 없음, Supabase SDK 로드 확인.
+- `check_kakao.py`: **14/14 PASS**(로컬) — 카카오 버튼 노출·문구·배경 `rgb(254,229,0)`·`또는 이메일로` 구분선·최상단 배치(버튼<탭<이메일)·모달이 화면 안에 들어옴·클릭 시 `accounts.kakao.com` 로그인 화면으로 이동, 콘솔 에러 0.
 - 미니앱 `projects/memo-inbox/verify_miniapp.py`: **20/20 PASS** — 외부 요청 0건, 항목별 저장 키, 삭제 시 키 제거, 새로고침 유지.
 - 미리보기: `downloads/memo_inbox_preview.png` (폰 + 노트북 한 장)
-- 배포 후 라이브 검증 `projects/memo-inbox/verify_live.py`: **31/31 PASS** — 라이브 URL HTTP 200, 모바일 390×844·데스크톱 1280×800에서 콘솔 에러 0·실패 요청 0, 입력→자동 태그 7/7→필터→검색→로그인 모달 오픈, 새로고침 유지, 서비스 워커 등록. 스크린샷 `downloads/memo_inbox_live.png`
+- 배포 후 라이브 검증 `projects/memo-inbox/verify_live.py`: **38/38 PASS** — 라이브 URL HTTP 200, 모바일 390×844·데스크톱 1280×800에서 콘솔 에러 0·실패 요청 0, 입력→자동 태그 7/7→필터→검색→로그인 모달 오픈, **카카오 버튼 노출·색·구분선·최상단 배치**, 새로고침 유지, 서비스 워커 등록. 스크린샷 `downloads/memo_inbox_live.png`
 
 ```bash
 LD_LIBRARY_PATH=/workspace/libs/root/usr/lib/x86_64-linux-gnu:/workspace/libs/root/lib/x86_64-linux-gnu \

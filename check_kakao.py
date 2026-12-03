@@ -8,10 +8,13 @@ LOCAL = "file:///workspace/projects/memo-inbox/index.html"
 SHOTS = "/workspace/browser/kakao"
 os.makedirs(SHOTS, exist_ok=True)
 ok_all = True
+total, passed = 0, 0
 
 
 def check(name, ok, detail=""):
-    global ok_all
+    global ok_all, total, passed
+    total += 1
+    passed += 1 if ok else 0
     ok_all = ok_all and bool(ok)
     print(("PASS " if ok else "FAIL ") + name + (" | " + str(detail) if detail else ""))
 
@@ -68,4 +71,4 @@ with sync_playwright() as pw:
         ctx.close()
         browser.close()
 
-print("\n=====", "ALL PASS" if ok_all else "SOME FAILED", "=====")
+print("\n===== %d/%d PASS =====" % (passed, total))
