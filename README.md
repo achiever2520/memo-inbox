@@ -59,6 +59,8 @@ create policy "own memo update" on public.memo_inbox for update using (auth.uid(
 
 ## 배포 (GitHub Pages / Vercel 등 정적 호스팅)
 
+**라이브**: https://achiever2520.github.io/memo-inbox/ — 저장소 `achiever2520/memo-inbox`(public), `main`·`gh-pages` 두 브랜치에 같은 내용이 올라가 있고 Pages는 `gh-pages` 루트를 서빙한다(커밋 `f12b41c`, 2026-12-03 배포).
+
 `sw.js`·`manifest.json`이 `./` 기준 상대 경로라서 하위 경로 배포도 된다.
 
 ```bash
@@ -75,6 +77,12 @@ git push -u origin main && git push origin main:gh-pages
 - `verify.py`: **28/28 PASS** — 모바일 390×844, 데스크톱 1280×800에서 입력·자동 태그·필터·검색·완료·고정·태그 수정·삭제·새로고침 유지, 가로 넘침 없음, 콘솔 오류 없음, Supabase SDK 로드 확인.
 - 미니앱 `projects/memo-inbox/verify_miniapp.py`: **20/20 PASS** — 외부 요청 0건, 항목별 저장 키, 삭제 시 키 제거, 새로고침 유지.
 - 미리보기: `downloads/memo_inbox_preview.png` (폰 + 노트북 한 장)
+- 배포 후 라이브 검증 `projects/memo-inbox/verify_live.py`: **31/31 PASS** — 라이브 URL HTTP 200, 모바일 390×844·데스크톱 1280×800에서 콘솔 에러 0·실패 요청 0, 입력→자동 태그 7/7→필터→검색→로그인 모달 오픈, 새로고침 유지, 서비스 워커 등록. 스크린샷 `downloads/memo_inbox_live.png`
+
+```bash
+LD_LIBRARY_PATH=/workspace/libs/root/usr/lib/x86_64-linux-gnu:/workspace/libs/root/lib/x86_64-linux-gnu \
+  python3 projects/memo-inbox/verify_live.py
+```
 
 ```bash
 # 검증 실행 (Playwright 필요)
