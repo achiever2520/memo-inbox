@@ -119,7 +119,7 @@ def write_table(state):
     return True
 
 
-def new_device(browser, stale_meta, table_broken=False, seed_items=None, errors=None):
+def new_device(browser, stale_meta, table_broken=False, seed_items=None, errors=None, seed_rules=None):
     ctx = browser.new_context(viewport={"width": 1180, "height": 900},
                               locale="ko-KR", timezone_id="Asia/Seoul")
     page = ctx.new_page()
@@ -130,11 +130,14 @@ def new_device(browser, stale_meta, table_broken=False, seed_items=None, errors=
     script = MOCK_JS.replace("__STALE_META__", json.dumps(stale_meta)) \
                     .replace("__TABLE_BROKEN__", "true" if table_broken else "false")
     page.add_init_script(script)
-    if seed_items:
+    if seed_items or seed_rules:
+        st = {"v": 1, "updatedAt": max([i["upd"] for i in (seed_items or [])] or [0]),
+              "items": seed_items or [], "deleted": {}}
+        if seed_rules is not None:
+            st["rules"] = seed_rules
+            st["rulesUpdatedAt"] = seed_rules and 5 or 0
         page.add_init_script(
-            "localStorage.setItem('memo_inbox_v1', %s)" %
-            json.dumps(json.dumps({"v": 1, "updatedAt": max(i["upd"] for i in seed_items),
-                                   "items": seed_items, "deleted": {}}))
+            "localStorage.setItem('memo_inbox_v1', %s)" % json.dumps(json.dumps(st))
         )
     page.route("**cdn.jsdelivr.net/**",
                lambda route: route.fulfill(status=200, content_type="application/javascript", body=""))
@@ -165,7 +168,7 @@ def run(pw, httpd):
         sw = urllib.request.urlopen(BASE.replace("index.html", "") + "sw.js", timeout=20).read().decode("utf-8")
     else:
         sw = open(os.path.join(HERE, "sw.js"), encoding="utf-8").read()
-    check("sw.js 캐시 버전 v3", 'memo-inbox-v3' in sw, sw.split("\n")[1])
+    check("sw.js 캐시 버전 v4", 'memo-inbox-v4' in sw, sw.split("\n")[1])
 
     # ── 1. 기기 A(폰): 메모 두 개 → 서버 업로드 ──
     reset_server()
@@ -181,12 +184,30 @@ def run(pw, httpd):
     pill = a.eval_on_selector("#syncPill", "el => ({text: el.innerText, hidden: el.hidden})")
     check("A: 동기화 표시 노출", pill["hidden"] is False and "☁️" in pill["text"], pill)
 
+    # ── 1-2. A에서 꼬리표 추가 → 서버 스냅샷에 rules가 실림 ──
+    a.click("#filters .chip.manage")
+    a.wait_for_timeout(350)
+    a.fill("#newTagName", "운동")
+    a.fill("#newTagKw", "필라테스,헬스")
+    a.click("#newTagAdd")
+    a.wait_for_timeout(300)
+    a.click("#tagsClose")
+    a.wait_for_timeout(2000)
+    st = read_server()
+    srv_rules = (st["meta"].get("memo_inbox_items") or {}).get("rules") or []
+    check("A: 꼬리표 설정이 서버로 올라감", any(r.get("key") == "운동" for r in srv_rules), [r.get("key") for r in srv_rules])
+    check("A: rulesUpdatedAt도 함께 저장",
+          bool((st["meta"].get("memo_inbox_items") or {}).get("rulesUpdatedAt")),
+          (st["meta"].get("memo_inbox_items") or {}).get("rulesUpdatedAt"))
+
     # ── 2. 기기 B(노트북): 로그인 토큰에는 옛 메타데이터(빈 값)만 있다 ──
     ctx_b, b = new_device(browser, stale_meta={}, errors=errs_b)
     b.wait_for_timeout(1500)
     txt = feed_text(b)
     check("B: 다른 기기 메모가 내려옴", "아이폰에서 쓴 첫 메모" in txt and "두 번째 메모" in txt,
           txt.replace("\n", " / ")[:120])
+    b_rules = b.evaluate("() => [...document.querySelectorAll('#filters .chip')].map(c => c.dataset.filter || '')")
+    check("B: 다른 기기에서 만든 꼬리표도 내려옴", "운동" in b_rules, b_rules)
 
     # ── 3. 기기 B에서 추가 → 기기 A로 (동기화 표시 클릭 = 수동 동기화) ──
     add_memo(b, "노트북에서 쓴 메모")
@@ -232,6 +253,21 @@ def run(pw, httpd):
     check("A: 자동 재확인에서 불필요한 업로드 반복 없음", server["writes"] == before_writes,
           (before_writes, server["writes"]))
 
+    # ── 3-4. 꼬리표 이름 수정도 기기 사이로 건너가는지 ──
+    b.click("#filters .chip.manage")
+    b.wait_for_timeout(350)
+    b.click('#tagsList .tagrow[data-key="운동"] [data-act="edit"]')
+    b.wait_for_timeout(250)
+    b.fill("#tagsList .tagrow.editing .t-name", "운동루틴")
+    b.click('#tagsList .tagrow.editing [data-act="save"]')
+    b.wait_for_timeout(400)
+    b.click("#tagsClose")
+    b.wait_for_timeout(1800)
+    a.click("#syncPill")
+    a.wait_for_timeout(1600)
+    a_rules = a.evaluate("() => [...document.querySelectorAll('#filters .chip')].map(c => c.dataset.filter || '')")
+    check("A: 다른 기기에서 바꾼 꼬리표 이름이 내려옴", "운동루틴" in a_rules and "운동" not in a_rules, a_rules)
+
     # ── 4. 기기에만 있던 메모가 지워지지 않고 서버와 합쳐지는지 ──
     seed = [{"id": "seed1", "text": "로그인 전에 이 기기에만 있던 메모", "tags": ["아이디어"],
              "created": 1700000000000, "upd": 1700000000000, "done": False, "pinned": False}]
@@ -270,6 +306,26 @@ def run(pw, httpd):
     check("D: 실패로 표시되지 않음", "실패" not in pill_d, pill_d)
     d_title = d.eval_on_selector("#syncPill", "el => el.title")
     check("D: 표시에 '눌러서 지금 동기화' 안내", "눌러서 지금 동기화" in d_title, d_title)
+
+    # ── 5-2. 예전 스냅샷(rules 없음)이 와도 안전한지 ──
+    reset_server()
+    server["meta"]["memo_inbox_items"] = {
+        "v": 1, "updatedAt": 10,
+        "items": [{"id": "old1", "text": "예전 스냅샷에서 온 메모", "tags": [], "created": 10, "upd": 10}],
+        "deleted": {}
+    }
+    errs_f = []
+    ctx_f, f = new_device(browser, stale_meta={}, errors=errs_f,
+                          seed_rules=[{"key": "운동", "color": "#0EA5E9", "bg": "#E5F6FE", "kw": {"필라테스": 3}}])
+    f.wait_for_timeout(2200)
+    txt_f = feed_text(f)
+    check("F: 예전 스냅샷 메모를 받아옴", "예전 스냅샷에서 온 메모" in txt_f, txt_f.replace("\n", " / ")[:100])
+    f_rules = f.evaluate("() => [...document.querySelectorAll('#filters .chip')].map(c => c.dataset.filter || '')")
+    check("F: rules 없는 스냅샷이 와도 내 꼬리표 유지", "운동" in f_rules, f_rules)
+    f_srv = (read_server()["meta"].get("memo_inbox_items") or {}).get("rules") or []
+    check("F: 내 꼬리표를 서버로 올림", any(r.get("key") == "운동" for r in f_srv), [r.get("key") for r in f_srv])
+    check("F 콘솔 오류 0", len(errs_f) == 0, errs_f[:3])
+    ctx_f.close()
 
     # ── 6. 메모가 하나도 없어도 ☁️(수동 동기화)가 보이는지 ──
     ctx_d.close()

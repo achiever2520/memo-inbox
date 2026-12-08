@@ -48,7 +48,8 @@ STORAGE = r'''/* ═════════════════════
    ══════════════════════════════════════════════════════════════ */
 var PREFIX = "memo_inbox_";
 var K_ORDER = PREFIX + "order";
-var state = { items:[], updatedAt:0, deleted:{} };
+var K_RULES = PREFIX + "rules";
+var state = { items:[], updatedAt:0, deleted:{}, rules:null, rulesUpdatedAt:0 };
 var filter = "전체", query = "";
 var freshId = null, editingId = null, pendingDelete = 0;
 
@@ -67,6 +68,15 @@ function loadLocal(){
   });
   state.items = items;
   state.updatedAt = state.items.reduce(function(m, it){ return Math.max(m, it.upd || it.created || 0); }, 0);
+  var r = safeParse(localStorage.getItem(K_RULES), null);
+  if (r && Array.isArray(r.rules)){
+    state.rules = sanitizeRules(r.rules);
+    state.rulesUpdatedAt = r.rulesUpdatedAt || 0;
+  } else {
+    state.rules = defaultRules();
+    state.rulesUpdatedAt = 0;
+  }
+  useRules(state.rules);
 }
 
 function saveLocal(){
@@ -81,6 +91,7 @@ function saveLocal(){
       if (!keep[id]) localStorage.removeItem(itemKey(id));
     });
     localStorage.setItem(K_ORDER, JSON.stringify(state.items.map(function(i){ return i.id; })));
+    localStorage.setItem(K_RULES, JSON.stringify({ rules: state.rules, rulesUpdatedAt: state.rulesUpdatedAt || 0 }));
   } catch(e){ /* 저장소가 막혀 있으면 메모리로만 동작 */ }
 }
 

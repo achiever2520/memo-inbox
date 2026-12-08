@@ -1,5 +1,5 @@
 /* 메모 인박스 서비스 워커 — 앱 껍데기 캐시 + 네트워크 우선 화면 로드 */
-const CACHE = "memo-inbox-v3";
+const CACHE = "memo-inbox-v4";
 const SHELL = [
   "./",
   "index.html",

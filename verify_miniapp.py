@@ -104,6 +104,25 @@ def run(pw):
     page.wait_for_timeout(250)
     check("고정 그룹", page.locator(".group.pin .item").count() == 1)
 
+    # 꼬리표 관리 — 미니앱도 이 기기에 설정을 저장한다
+    page.click("#filters .chip.manage")
+    page.wait_for_timeout(320)
+    check("꼬리표 관리 열림", page.locator("#tagsSheet.open").count() == 1)
+    page.fill("#newTagName", "운동")
+    page.fill("#newTagKw", "필라테스")
+    page.click("#newTagAdd")
+    page.wait_for_timeout(320)
+    check("꼬리표 추가", page.locator('#tagsList .tagrow[data-key="운동"]').count() == 1)
+    page.click("#tagsClose")
+    page.wait_for_timeout(280)
+    page.fill("#input", "오늘 필라테스")
+    page.wait_for_timeout(100)
+    hint = page.inner_text("#hint")
+    page.press("#input", "Enter")
+    page.wait_for_timeout(280)
+    check("새 꼬리표로 자동 분류", "#운동" in hint, hint.replace("\n", " "))
+    check("꼬리표 설정 저장", page.evaluate("!!localStorage.getItem('memo_inbox_rules')"))
+
     # 삭제는 키도 지우는지
     before = page.locator(".item").count()
     page.locator(".item").last.locator(".txt").click()
@@ -118,8 +137,9 @@ def run(pw):
     check("삭제 시 저장 키도 제거", n_items == before - 1, f"keys={n_items}")
 
     page.reload(wait_until="networkidle")
-    page.wait_for_timeout(400)
+    page.wait_for_timeout(500)
     check("새로고침 후 유지", page.locator(".item").count() == before - 1, page.locator(".item").count())
+    check("새로고침 후 꼬리표 유지", page.locator('#filters .chip[data-filter="운동"]').count() == 1)
     page.screenshot(path=os.path.join(SHOTS, "memo_mini_mobile.png"))
     page.screenshot(path=os.path.join(SHOTS, "memo_mini_mobile_full.png"), full_page=True)
 
