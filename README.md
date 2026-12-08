@@ -96,9 +96,10 @@ git push -u origin main && git push origin main:gh-pages
 - 꼬리표 관리 화면: 필터 줄 끝 `🏷️ 꼬리표 관리` 또는 도움말 시트의 같은 버튼 → 추가(이름+낱말 쉼표 구분)·수정(이름/낱말, 기본 7종 포함)·삭제(두 번 눌러 확인)·기본값 복원. 낱말은 사용자가 넣은 것만 가중치 3, 기존 낱말은 원래 가중치 유지.
 - 이름을 바꾸면 그 꼬리표가 달린 메모도 함께 바뀌고(메모는 삭제하지 않음), 삭제하면 메모에 붙은 꼬리표는 남아 필터에 dashed 커스텀 칩으로 계속 보인다. `할일`은 `todo` 플래그로 따라가서 이름을 바꿔도 완료 체크 동그라미가 유지된다.
 - 동기화: `snapshot()`·`mergeSnapshots()`·`pushRemote()`·`pullRemote()`에 `rules`·`rulesUpdatedAt` 포함. `rules`가 없는 예전 스냅샷이 와도 안전(로컬 규칙 유지 + 서버로 업로드). `sw.js` 캐시 `memo-inbox-v4`.
-- `verify_tags.py`: **38/38 PASS**(로컬) — 추가→`오늘 필라테스 예약`이 `#운동`으로 자동 분류, 이름 변경이 필터 칩·기존 메모 칩에 반영, 기본 꼬리표 낱말 수정 반영, 삭제 후 메모 3개 그대로, 기본값 복원, 새로고침 유지, 모바일 390·데스크톱 1280 넘침 없음, 콘솔 오류 0.
+- `verify_tags.py`: **40/40 PASS**(로컬·라이브 동일) — 추가→`오늘 필라테스 예약`이 `#운동`으로 자동 분류, 이름 변경이 필터 칩·기존 메모 칩에 반영(필터를 건 채 바꿔도 목록·필터가 따라감), 기본 꼬리표 낱말 수정 반영, 삭제 후 메모 3개 그대로, 기본값 복원, 새로고침 유지, 모바일 390·데스크톱 1280 넘침 없음, 콘솔 오류 0.
 - `verify_sync.py`: **33/33 PASS** — 꼬리표 추가가 서버로 올라가 다른 기기에 내려오고, 다른 기기에서 바꾼 이름이 되돌아오며, rules 없는 예전 스냅샷에서도 로컬 꼬리표가 살아남고 업로드됨.
-- 회귀: `verify.py` **28/28**, `verify_miniapp.py` **25/25**, `check_kakao.py` **14/14**.
+- 회귀: `verify.py` **28/28**, `verify_miniapp.py` **25/25**, `check_kakao.py` **14/14**, `verify_live.py` **38/38**(라이브), `verify_sync.py` 라이브 **33/33**.
+- 미니앱(`mini-apps/memo-inbox`)도 같은 꼬리표 관리 화면을 쓰고, 설정은 `memo_inbox_rules` 키에 이 기기 저장(동기화 없음).
 - 스크린샷: `downloads/memo_tags_mobile_sheet.png`, `downloads/memo_tags_desktop_sheet.png`
 
 ```bash
