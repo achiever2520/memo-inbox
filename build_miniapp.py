@@ -144,9 +144,9 @@ def main():
         html = html.replace(line, "")
 
     # ── 헤더: 로그인·동기화 표시 제거 ──
-    html = cut(html, '<span class="sync-pill" id="syncPill" hidden></span>',
+    html = cut(html, '<button type="button" class="sync-pill" id="syncPill" hidden',
                '<button class="top-btn round" id="searchBtn"')
-    html = html.replace('<span class="sync-pill" id="syncPill" hidden></span>\n', "")
+    html = html.replace('<button type="button" class="sync-pill" id="syncPill" hidden aria-label="지금 동기화" title="지금 동기화"></button>\n', "")
     html = cut(html, '<button class="top-btn" id="authBtn"', "</header>",
                "</header>")
 
@@ -168,7 +168,7 @@ def main():
 </style>''')
 
     # ── 도움말: 동기화 문구 교체 ──
-    html = html.replace('로그인하면 폰·노트북이 같은 계정으로 이어져요. 로그인 전 메모는 로그인할 때 합쳐집니다.',
+    html = html.replace('로그인하면 폰·노트북이 같은 계정으로 이어져요. 로그인 전 메모는 로그인할 때 합쳐집니다. 헤더의 ☁️를 누르면 지금 바로 맞춰요.',
                         '메모는 이 미니앱에 저장돼서, 피클을 열면 언제든 그대로 있어요.')
 
     # ── JS: 복사는 클립보드 대신 '직접 선택해 복사' 시트로 ──

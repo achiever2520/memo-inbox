@@ -16,7 +16,7 @@
 | 목록 | 오늘/어제/날짜별 타임라인, 📌 고정 그룹, 완료한 `#할일`은 흐리게 취소선 |
 | 조작 | `⋯` 시트에서 내용 수정 · 꼬리표 추가/해제 · 고정 · 복사 · 삭제(두 번 눌러 확인), `#할일`은 카드 왼쪽 동그라미로 완료 체크 |
 | 검색 | 헤더 🔍 또는 `/` 키. 본문·꼬리표 동시 검색 |
-| 동기화 | Supabase 로그인 — **카카오로 1초 시작**(`#FEE500`, OAuth) 또는 이메일 로그인. 기기 간 항목 단위 병합(삭제 기록 포함), 창을 다시 보면 자동으로 최신화 |
+| 동기화 | Supabase 로그인 — **카카오로 1초 시작**(`#FEE500`, OAuth) 또는 이메일 로그인. 기기 간 항목 단위 병합(삭제 기록 포함), 창을 다시 보면 자동 최신화. 헤더의 **☁️를 누르면 즉시 수동 동기화** |
 | 설치 | `manifest.json` + 서비스 워커 → 아이폰·안드로이드 홈 화면, PC 크롬 앱 설치 |
 | 테마 | 라이트/다크 자동, 390px 폰 1단 · 1024px 이상 2단(입력+필터 / 타임라인) 반응형 |
 
@@ -30,6 +30,7 @@
 | `icon.svg`, `icon-192.png`, `icon-512.png`, `icon-maskable-512.png`, `apple-touch-icon-180.png`, `favicon-32.png` | 아이콘 |
 | `make_icons.py` | 아이콘 재생성(PIL) |
 | `verify.py` | 모바일 390×844 · 데스크톱 1280×800 자동 검증(입력→자동 태그→필터→검색→완료→고정→수정→삭제→새로고침) |
+| `verify_sync.py` | Supabase 목(mock)으로 기기 두 대를 흉내 낸 동기화 검증 — 다른 기기 메모 내려오기, 기기 데이터 보존, 테이블 권한 오류 폴백, ☁️ 수동 동기화 |
 | `make_preview.py` | `downloads/memo_inbox_preview.png` 미리보기 생성 |
 | `build_miniapp.py` | 이 페이지에서 피클 미니앱 버전을 생성 |
 
@@ -37,11 +38,20 @@
 
 - 프로젝트: `https://bdppkxapsetbbjjpqmah.supabase.co` (훅팟과 같은 프로젝트, publishable key는 `index.html`의 `SB_KEY`)
 - `@supabase/supabase-js@2`(jsDelivr) 로드 후 이메일+비밀번호 로그인/회원가입. CDN·오프라인이면 **게스트 모드**로 그대로 동작(localStorage).
-- **이중 저장**
-  1. `auth.updateUser({ data: { memo_inbox_items } })` — 계정 메타데이터. 테이블이 없어도 항상 동작.
-  2. `public.memo_inbox` 테이블 upsert — 있으면 2차 백업, 없으면(PGRST205) 조용히 건너뜀.
-- 로그인 시 테이블 → 메타데이터 순으로 읽어 **항목 단위로 병합**(`id`별 최신 `upd`, 삭제는 90일 tombstone). 다른 기기에서 바꾼 내용은 창이 다시 보일 때·25초마다 확인한다.
-- 2026-12-03 확인: 이메일 로그인 켜짐, **가입 즉시 로그인**(`mailer_autoconfirm: true`), **카카오 제공자 켜짐**, Google 제공자는 꺼짐. `memo_inbox` 테이블은 아직 없음 → 지금은 메타데이터로 동작.
+- **이중 저장** (2026-12-08 순서 개편)
+  1. `public.memo_inbox` 테이블 upsert — **가장 먼저, 독립 수행**. 실패해도 아래로 넘어간다(테이블이 없거나 권한이 막혀 있으면 `tableState="missing"`).
+  2. `auth.updateUser({ data: { memo_inbox_items } })` — 계정 메타데이터. 테이블이 없거나 권한이 막혀 있어도 항상 동작하는 저장소.
+  둘 중 하나만 성공해도 `☁️ 동기화됨`, 둘 다 실패할 때만 `⚠️ 저장 실패`.
+- 로그인 시 **`auth.getUser()`로 서버의 최신 계정 데이터**를 받아 테이블·메타데이터·로컬을 **항목 단위로 병합**(`id`별 최신 `upd`, 삭제는 90일 tombstone). `getSession()`이 주는 토큰 캐시의 `user_metadata`는 로그인 당시 값이라, 그것만 믿으면 다른 기기에서 추가한 메모가 보이지 않는다.
+- 이 기기에만 있는 메모가 있으면 병합 결과를 서버로 다시 올린다. 창이 다시 보일 때·25초마다 확인하고, 헤더의 **☁️를 누르면 즉시 pull+push** 후 토스트로 결과를 알려 준다.
+- 로그인 시 테이블·메타데이터·로컬을 항목 단위로 병합 — 위 참고.
+- 2026-12-03 확인: 이메일 로그인 켜짐, **가입 즉시 로그인**(`mailer_autoconfirm: true`), **카카오 제공자 켜짐**, Google 제공자는 꺼짐.
+- 2026-12-08 확인: `memo_inbox` 테이블은 **존재하지만 anon 역할에 권한이 없어** REST 조회가 `401 / 42501 permission denied`로 막힌다(authenticated도 같을 가능성이 큼). 그래서 지금은 계정 메타데이터로 동기화되고, 아래 GRANT를 실행하면 테이블 2차 백업도 살아난다.
+
+```sql
+-- 테이블 2차 백업을 살리려면 (Supabase 대시보드 → SQL Editor)
+grant select, insert, update, delete on public.memo_inbox to authenticated;
+```
 
 ### 카카오 로그인 (2026-12-03 추가)
 
@@ -77,6 +87,19 @@ git push -u origin main && git push origin main:gh-pages
 ```
 
 배포 후 URL을 폰 사파리에서 열고 **공유 → 홈 화면에 추가**. 아이콘·이름이 잡히고, 열면 앱처럼 전체 화면으로 뜬다.
+
+## 검증 결과 (2026-12-08 — 기기 간 동기화 수정)
+
+- 원인: ① `pushRemote()`가 `updateUser`를 먼저 호출하고 실패하면 테이블 upsert까지 건너뜀 ② `pullRemote()`가 `getSession()`의 **토큰 캐시(user_metadata)** 만 읽어서 다른 기기에서 추가한 메모가 영원히 안 보임.
+- 수정: 테이블 upsert를 먼저·독립 실행 + 메타데이터는 보조 백업, 읽을 때는 `auth.getUser()`로 서버 최신값을 받아 3중 병합(로컬·테이블·메타데이터). ☁️ 클릭 = 수동 pull+push. `sw.js` 캐시 `memo-inbox-v3`.
+- `verify_sync.py`: **21/21 PASS** — 기기 A(폰)에 2개 → 기기 B(노트북)에서 그대로 내려옴, B에서 추가 → A에서 ☁️ 클릭해 내려옴, 기기에만 있던 메모 1개가 지워지지 않고 서버에 합쳐져 4개, 테이블 42501 오류 상황에서도 계정 데이터로 저장·`☁️ 동기화됨`, 메모 0개·로그인만 해도 ☁️ 노출, 콘솔 오류 0.
+- `verify.py` **28/28**, `check_kakao.py` **14/14**, `verify_miniapp.py` **20/20** 회귀 통과.
+- 스크린샷: `downloads/memo_inbox_sync_desktop.png`, `downloads/memo_inbox_sync_mobile.png`
+
+```bash
+LD_LIBRARY_PATH=/workspace/libs/root/usr/lib/x86_64-linux-gnu:/workspace/libs/root/lib/x86_64-linux-gnu \
+  python3 projects/memo-inbox/verify_sync.py
+```
 
 ## 검증 결과 (2026-12-03)
 
