@@ -19,9 +19,10 @@ from playwright.sync_api import sync_playwright
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 PORT = 8771
+BASE = os.environ.get("MEMO_BASE", "")   # 비우면 로컬, 지정하면 라이브 URL 검증
 results = []
 
-server = {"meta": {}, "table": {}}   # 가짜 Supabase 서버 상태 (user_id 하나만 씀)
+server = {"meta": {}, "table": {}, "writes": 0}   # 가짜 Supabase 서버 상태 (user_id 하나만 씀)
 
 
 def check(name, ok, detail=""):
@@ -93,6 +94,7 @@ MOCK_JS = r"""
 def reset_server():
     server["meta"] = {}
     server["table"] = {}
+    server["writes"] = 0
 
 
 def read_server():
@@ -100,6 +102,7 @@ def read_server():
 
 
 def merge_meta(d):
+    server["writes"] = server.get("writes", 0) + 1
     m = server["meta"] or {}
     for k, v in (d or {}).items():
         m[k] = v
@@ -137,7 +140,7 @@ def new_device(browser, stale_meta, table_broken=False, seed_items=None, errors=
                lambda route: route.fulfill(status=200, content_type="application/javascript", body=""))
     page.on("console", lambda m: errors.append("console: " + m.text) if m.type == "error" else None)
     page.on("pageerror", lambda e: errors.append("pageerror: " + str(e)))
-    page.goto(f"http://127.0.0.1:{PORT}/index.html", wait_until="load")
+    page.goto(BASE or f"http://127.0.0.1:{PORT}/index.html", wait_until="load")
     page.wait_for_timeout(1200)
     return ctx, page
 
@@ -157,7 +160,11 @@ def run(pw, httpd):
     errs_a, errs_b, errs_c, errs_d = [], [], [], []
 
     # ── 0. 서비스 워커 캐시 버전 ──
-    sw = open(os.path.join(HERE, "sw.js"), encoding="utf-8").read()
+    if BASE:
+        import urllib.request
+        sw = urllib.request.urlopen(BASE.replace("index.html", "") + "sw.js", timeout=20).read().decode("utf-8")
+    else:
+        sw = open(os.path.join(HERE, "sw.js"), encoding="utf-8").read()
     check("sw.js 캐시 버전 v3", 'memo-inbox-v3' in sw, sw.split("\n")[1])
 
     # ── 1. 기기 A(폰): 메모 두 개 → 서버 업로드 ──
@@ -197,6 +204,34 @@ def run(pw, httpd):
     toast = a.eval_on_selector("#toast", "el => el.innerText")
     check("A: 수동 동기화 토스트", "불러왔어요" in toast or "최신" in toast, toast)
 
+    # ── 3-2. 기기 B에서 삭제 → 기기 A에도 반영(되살아나지 않음) ──
+    b.click("article.item:has-text('아이폰에서 쓴 첫 메모') button.more")
+    b.wait_for_timeout(500)
+    b.click("#delBtn")
+    b.wait_for_timeout(250)
+    b.click("#delBtn")
+    b.wait_for_timeout(2200)
+    st = read_server()
+    b_items = (st["meta"].get("memo_inbox_items") or {}).get("items", [])
+    check("B: 삭제가 서버에 반영(2개)", len(b_items) == 2, len(b_items))
+
+    a.click("#syncPill")
+    a.wait_for_timeout(1600)
+    txt_a2 = feed_text(a)
+    check("A: 다른 기기에서 지운 메모가 사라짐", "아이폰에서 쓴 첫 메모" not in txt_a2,
+          txt_a2.replace("\n", " / ")[:140])
+    check("A: 지운 메모가 되살아나지 않음(서버 2개 유지)",
+          len((read_server()["meta"].get("memo_inbox_items") or {}).get("items", [])) == 2,
+          len((read_server()["meta"].get("memo_inbox_items") or {}).get("items", [])))
+
+    # ── 3-3. 자동 재확인(포커스)이 불필요한 업로드를 반복하지 않는지 ──
+    before_writes = server["writes"]
+    for _ in range(3):
+        a.evaluate("window.dispatchEvent(new Event('focus'))")
+        a.wait_for_timeout(700)
+    check("A: 자동 재확인에서 불필요한 업로드 반복 없음", server["writes"] == before_writes,
+          (before_writes, server["writes"]))
+
     # ── 4. 기기에만 있던 메모가 지워지지 않고 서버와 합쳐지는지 ──
     seed = [{"id": "seed1", "text": "로그인 전에 이 기기에만 있던 메모", "tags": ["아이디어"],
              "created": 1700000000000, "upd": 1700000000000, "done": False, "pinned": False}]
@@ -208,7 +243,18 @@ def run(pw, httpd):
     check("C: 서버 메모 + 기기 메모 둘 다 표시",
           "노트북에서 쓴 메모" in txt_c and "로그인 전에 이 기기에만 있던 메모" in txt_c,
           txt_c.replace("\n", " / ")[:140])
-    check("C: 기기 메모가 서버로 합쳐짐(4개)", len(srv_items) == 4, len(srv_items))
+    check("C: 기기 메모가 서버로 합쳐짐(3개)", len(srv_items) == 3, len(srv_items))
+
+    # 스크린샷 (기기 B — 합쳐진 타임라인)
+    os.makedirs("/workspace/downloads", exist_ok=True)
+    a.screenshot(path="/workspace/downloads/memo_inbox_sync_desktop.png")
+    b.set_viewport_size({"width": 390, "height": 844})
+    b.wait_for_timeout(400)
+    b.screenshot(path="/workspace/downloads/memo_inbox_sync_mobile.png")
+
+    # 앞 기기들을 닫아 둔다 — 열린 채로 두면 25초 자동 동기화가 서버를 다시 채워 다음 단계가 흔들림
+    for ctx in (ctx_a, ctx_b, ctx_c):
+        ctx.close()
 
     # ── 5. 테이블이 권한 오류여도 계정 데이터로 저장 ──
     reset_server()
@@ -226,6 +272,7 @@ def run(pw, httpd):
     check("D: 표시에 '눌러서 지금 동기화' 안내", "눌러서 지금 동기화" in d_title, d_title)
 
     # ── 6. 메모가 하나도 없어도 ☁️(수동 동기화)가 보이는지 ──
+    ctx_d.close()
     reset_server()
     errs_e = []
     ctx_e, e = new_device(browser, stale_meta={}, errors=errs_e)
@@ -244,20 +291,14 @@ def run(pw, httpd):
     check("C 콘솔 오류 0", len(errs_c) == 0, errs_c[:3])
     check("D 콘솔 오류 0", len(errs_d) == 0, errs_d[:3])
 
-    # 스크린샷 (기기 B — 합쳐진 타임라인)
-    os.makedirs("/workspace/downloads", exist_ok=True)
-    a.screenshot(path="/workspace/downloads/memo_inbox_sync_desktop.png")
-    b.set_viewport_size({"width": 390, "height": 844})
-    b.wait_for_timeout(400)
-    b.screenshot(path="/workspace/downloads/memo_inbox_sync_mobile.png")
-
-    for ctx in (ctx_a, ctx_b, ctx_c, ctx_d, ctx_e):
+    for ctx in (ctx_e,):
         ctx.close()
     browser.close()
 
 
 def main():
-    serve()
+    if not BASE:
+        serve()
     with sync_playwright() as pw:
         run(pw, None)
     ok = sum(1 for _, o, _ in results if o)

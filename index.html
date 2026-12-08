@@ -880,16 +880,20 @@ function pullRemote(opts){
     var hasRemote = !!(tableSnap || metaSnap);
     var local = snapshot();
     var merged = mergeSnapshots(local, remote);
-    var gained = hasRemote ? countNewer(merged, local) : 0;          // 서버에만 있던 메모
+    var mergedSnap = snapOf(merged);
+    var gained = hasRemote ? countNewer(mergedSnap, local) : 0;              // 서버에만 있던 메모
+    var removed = hasRemote ? countNewer(local, mergedSnap) : 0;             // 다른 기기에서 지운·바꾼 메모
+    var changed = hasRemote && (snapDiffers(mergedSnap, local) || snapDiffers(local, mergedSnap));
     var localAhead = hasRemote
-      ? snapDiffers(snapOf(merged), remote)                           // 이 기기에만 있던 메모 → 올려야 함
+      ? snapDiffers(mergedSnap, remote)                                      // 이 기기에만 있던 메모 → 올려야 함
       : local.items.length > 0;
 
-    if (gained > 0){
+    if (changed){
       applyState(merged);
       setSyncPill("restored");
-      if (!opts.manual && merged.items.length){
-        toast("☁️ 다른 기기에서 쓴 메모 " + gained + "개를 불러왔어요");
+      if (!opts.manual){
+        if (gained > 0) toast("☁️ 다른 기기에서 쓴 메모 " + gained + "개를 불러왔어요");
+        else if (removed > 0) toast("☁️ 다른 기기에서 바꾼 내용을 반영했어요");
       }
     }
 
