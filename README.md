@@ -20,6 +20,7 @@
 | 동기화 | Supabase 로그인 — **카카오로 1초 시작**(`#FEE500`, OAuth) 또는 이메일 로그인. 기기 간 항목 단위 병합(삭제 기록 포함), **꼬리표 설정(`rules`·`rulesUpdatedAt`)도 함께** 동기화 — 마지막으로 고친 쪽을 따른다. 창을 다시 보면 자동 최신화. 헤더의 **☁️를 누르면 즉시 수동 동기화** |
 | 설치 | `manifest.json` + 서비스 워커 → 아이폰·안드로이드 홈 화면, PC 크롬 앱 설치 |
 | 테마 | 라이트/다크 자동, 390px 폰 1단 · 1024px 이상 2단(입력+필터 / 타임라인) 반응형 |
+| 시트 | 폰은 아래에서 올라오는 바텀시트, 넓은 화면(720px 이상)은 화면 정중앙의 세로 모달 카드(가로 460px) |
 
 ## 파일
 
@@ -33,6 +34,7 @@
 | `verify.py` | 모바일 390×844 · 데스크톱 1280×800 자동 검증(입력→자동 태그→필터→검색→완료→고정→수정→삭제→새로고침) |
 | `verify_sync.py` | Supabase 목(mock)으로 기기 두 대를 흉내 낸 동기화 검증 — 다른 기기 메모 내려오기, 기기 데이터 보존, 꼬리표 설정 양방향 동기화, rules 없는 예전 스냅샷 호환, 테이블 권한 오류 폴백, ☁️ 수동 동기화 |
 | `verify_tags.py` | 꼬리표 관리 검증 — 필터 줄 진입, 새 꼬리표(운동/필라테스,헬스) 추가 → 자동 분류, 이름·낱말 수정(기본 꼬리표 포함), 삭제해도 메모 보존, 기본값 복원, 새로고침 유지, 콘솔 오류 0 |
+| `verify_modal.py` | 넓은 화면 중앙 모달 검증 — 1440×900에서 편집·꼬리표 관리·도움말·복사 시트가 화면 정중앙 세로 카드(460px, 최대 82vh/720px, 모서리 22px)인지, 719↔720px 경계, 모바일 390×844 바텀시트 유지, 로그인 모달 중앙 정렬, 닫힌 시트가 클릭을 가로채지 않는지 |
 | `make_preview.py` | `downloads/memo_inbox_preview.png` 미리보기 생성 |
 | `build_miniapp.py` | 이 페이지에서 피클 미니앱 버전을 생성 |
 
@@ -89,6 +91,26 @@ git push -u origin main && git push origin main:gh-pages
 ```
 
 배포 후 URL을 폰 사파리에서 열고 **공유 → 홈 화면에 추가**. 아이콘·이름이 잡히고, 열면 앱처럼 전체 화면으로 뜬다.
+
+## 검증 결과 (2026-12-09 — 넓은 화면 중앙 모달)
+
+- 데스크톱·맥북(넓은 화면)에서 하단에 가로로 길게 뜨던 바텀시트를 **화면 정중앙의 세로 직사각형 모달 카드**로 바꿨다. `@media (min-width:720px)`에서만 적용되고, 모바일은 기존 바텀시트 그대로다.
+  - `.sheet`를 `left:50%·top:50%`에 두고 `width:min(460px,92vw)`, `max-height:min(82vh,720px)`, `border-radius:22px`, `padding:22px 24px 24px`, `box-shadow:0 24px 60px rgba(0,0,0,.22)`로 중앙 정렬.
+  - 열림/닫힘은 `translate(-50%,-50%) scale(.96) translateY(8px)` → `scale(1) translateY(0)` + opacity로. 바텀시트용 그랩 핸들은 넓은 화면에서 숨긴다.
+  - 닫힌 시트는 `visibility:hidden;pointer-events:none`으로 화면 가운데 클릭을 가로채지 않는다(모바일은 화면 아래로 완전히 내려가 있어 그대로).
+  - 로그인 모달도 같은 720px 경계로 맞춰(기존 760px) 넓은 화면에서 중앙 정렬.
+- `verify_modal.py`: **45/45 PASS** — 1440×900에서 편집 시트 `460×541`, 꼬리표 관리·도움말 `460×720`(내용 876px은 카드 안에서 스크롤), 모두 `cx=720/720·cy=450/450`로 정확히 중앙. 복사 시트(클립보드 막힌 화면)도 중앙. 719px는 하단 밀착·전폭·위쪽 모서리 24px, 720px부터 460px 중앙 카드. 모바일 390×844는 하단 밀착·그랩 보임 그대로. Esc 닫힘, 닫힌 시트가 가운데 클릭을 가로채지 않음, 로그인 모달 중앙(420px), 콘솔 오류 0.
+- 회귀: `verify.py` **28/28**, `verify_tags.py` **40/40**, `verify_sync.py` **33/33**, `verify_miniapp.py` **25/25**, `check_kakao.py` **14/14**. `sw.js` 캐시 `memo-inbox-v5`.
+- 스크린샷: `downloads/memo_desktop_modal_edit.png`, `downloads/memo_desktop_modal_tags.png`, `downloads/memo_mobile_modal_edit.png`, `downloads/memo_mobile_modal_tags.png`
+
+```bash
+LD_LIBRARY_PATH=/workspace/libs/root/usr/lib/x86_64-linux-gnu:/workspace/libs/root/lib/x86_64-linux-gnu \
+  python3 projects/memo-inbox/verify_modal.py
+
+# 라이브 버전
+MEMO_BASE="https://achiever2520.github.io/memo-inbox/" \
+  python3 projects/memo-inbox/verify_modal.py
+```
 
 ## 검증 결과 (2026-12-09 — 꼬리표 추가·수정·삭제)
 
