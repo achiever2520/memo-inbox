@@ -399,10 +399,6 @@ input,textarea{border:0;background:none;outline:none}
 .rule .k{flex:none;width:88px}
 .rule .v{font-size:12.5px;color:var(--text2);font-weight:600;line-height:1.5}
 
-/* 꼬리표 관리를 열어 둔 동안은 토스트가 입력칸을 가리지 않게 위쪽에 */
-body.tags-open .toast{bottom:auto;top:calc(14px + env(safe-area-inset-top,0px));transform:translate(-50%,-14px)}
-body.tags-open .toast.show{transform:translate(-50%,0)}
-
 /* 토스트 */
 .toast{
   position:fixed;left:50%;bottom:calc(24px + var(--safe-b));transform:translate(-50%,20px);
@@ -413,6 +409,9 @@ body.tags-open .toast.show{transform:translate(-50%,0)}
 }
 .toast.show{opacity:1;transform:translate(-50%,0)}
 body.sheet-open .toast{bottom:calc(150px + var(--safe-b))}
+/* 꼬리표 관리를 열어 둔 동안은 토스트가 입력칸을 가리지 않게 위쪽에 */
+body.tags-open .toast{bottom:auto;top:calc(14px + env(safe-area-inset-top,0px));transform:translate(-50%,-14px)}
+body.tags-open .toast.show{transform:translate(-50%,0)}
 
 /* ─────────────────────────  넓은 화면  ───────────────────────── */
 @media (min-width:1024px){
