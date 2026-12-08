@@ -1183,6 +1183,15 @@ function renderRuleList(){
   }).join("");
 }
 
+function ensureFilterValid(){
+  if (filter === "전체") return;
+  if (CAT_MAP[filter]) return;
+  for (var i=0;i<state.items.length;i++){
+    if ((state.items[i].tags||[]).indexOf(filter) !== -1) return;
+  }
+  filter = "전체";
+}
+
 function renderFilters(){
   var data = allTags();
   var html = '<button class="chip'+(filter==="전체"?" on":"")+'" data-filter="전체">전체 <span class="n">'+data.all+'</span></button>';
@@ -1211,6 +1220,7 @@ function filteredItems(){
 }
 
 function render(){
+  ensureFilterValid();
   renderFilters();
   renderRuleList();
   var feed = document.getElementById("feed");
@@ -1535,6 +1545,7 @@ function saveRuleEdit(key){
     return { key:name, color:c.color, bg:c.bg, kw:kw, todo:!!c.todo || name === "할일" };
   });
   var n = retagItems(key, name);
+  if (filter === key) filter = name;
   tagEditKey = null; pendingTagDelete = null;
   commitRules(next, name === key
     ? "#" + name + " 꼬리표를 고쳤어요"

@@ -160,6 +160,23 @@ def run(pw):
     hint = add_memo(page, "내일 요가 수업")
     check("새로 넣은 낱말로 자동 분류", "#운동루틴" in hint, hint.replace("\n", " "))
 
+    # ── 3-2. 필터를 걸어 둔 채 이름을 바꿔도 보던 목록이 유지되는지 ──
+    page.click('#filters .chip[data-filter="운동루틴"]')
+    page.wait_for_timeout(220)
+    open_tags(page)
+    page.click('#tagsList .tagrow[data-key="운동루틴"] [data-act="edit"]')
+    page.wait_for_timeout(220)
+    page.fill('#tagsList .tagrow.editing .t-name', "운동일지")
+    page.click('#tagsList .tagrow.editing [data-act="save"]')
+    page.wait_for_timeout(320)
+    page.click("#tagsClose")
+    page.wait_for_timeout(320)
+    check("필터를 걸어 둔 채 이름을 바꿔도 목록 유지", page.locator(".item").count() >= 1, page.locator(".item").count())
+    on = page.evaluate("() => { const c = document.querySelector('#filters .chip.on'); return c ? c.innerText.trim() : ''; }")
+    check("바뀐 이름으로 필터가 따라감", "운동일지" in on, on)
+    page.click('#filters .chip[data-filter="전체"]')
+    page.wait_for_timeout(180)
+
     # ── 4. 기본 꼬리표도 수정 가능 ──
     open_tags(page)
     page.click('#tagsList .tagrow[data-key="콘텐츠소재"] [data-act="edit"]')
@@ -174,24 +191,24 @@ def run(pw):
 
     # ── 5. 삭제: 목록에서 사라지고, 메모의 꼬리표는 남는다 ──
     open_tags(page)
-    page.click('#tagsList .tagrow[data-key="운동루틴"] [data-act="del"]')
+    page.click('#tagsList .tagrow[data-key="운동일지"] [data-act="del"]')
     page.wait_for_timeout(220)
-    check("삭제 확인 단계(정말 삭제)", "정말 삭제" in page.inner_text('#tagsList .tagrow[data-key="운동루틴"]'))
+    check("삭제 확인 단계(정말 삭제)", "정말 삭제" in page.inner_text('#tagsList .tagrow[data-key="운동일지"]'))
     before_items = page.locator(".item").count()
-    page.click('#tagsList .tagrow[data-key="운동루틴"] [data-act="del"]')
+    page.click('#tagsList .tagrow[data-key="운동일지"] [data-act="del"]')
     page.wait_for_timeout(350)
     rows = rule_rows(page)
-    check("꼬리표 삭제됨", not any(r["key"] == "운동루틴" for r in rows), [r["key"] for r in rows])
+    check("꼬리표 삭제됨", not any(r["key"] == "운동일지" for r in rows), [r["key"] for r in rows])
     check("삭제해도 메모는 그대로", page.locator(".item").count() == before_items, page.locator(".item").count())
     toast = page.inner_text("#toast")
     check("삭제 안내 토스트", "지웠어요" in toast, toast)
     page.click("#tagsClose")
     page.wait_for_timeout(320)
     tags = memo_tags(page, "필라테스")
-    check("메모에 붙은 꼬리표 데이터는 보존", bool(tags) and tags[0] == "운동루틴", tags)
+    check("메모에 붙은 꼬리표 데이터는 보존", bool(tags) and tags[0] == "운동일지", tags)
     fs = filters(page)
-    check("지운 꼬리표는 필터에 dashed 커스텀 칩으로", any(f["key"] == "운동루틴" and "custom" in f["cls"] for f in fs),
-          [f for f in fs if f["key"] == "운동루틴"])
+    check("지운 꼬리표는 필터에 dashed 커스텀 칩으로", any(f["key"] == "운동일지" and "custom" in f["cls"] for f in fs),
+          [f for f in fs if f["key"] == "운동일지"])
 
     # ── 6. 할일 이름을 바꿔도 완료 체크가 따라가는지 ──
     open_tags(page)
