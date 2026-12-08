@@ -198,6 +198,12 @@ def run(pw):
             return r.top >= -1 && r.bottom <= window.innerHeight + 1;
           }"""), fy(b))
     check("데스크톱 꼬리표: 그랩 핸들 숨김", grab_display(dp, "tagsSheet") == "none")
+    check("데스크톱 꼬리표: 내용이 길어도 닫기 버튼은 카드 아래에 보임",
+          dp.evaluate("""() => {
+            const c = document.getElementById('tagsSheet').getBoundingClientRect();
+            const b = document.getElementById('tagsClose').getBoundingClientRect();
+            return b.top >= c.top && b.bottom <= c.bottom + 1 && b.bottom <= window.innerHeight + 1 && b.width > 40;
+          }"""))
     dp.screenshot(path=os.path.join(OUT, "memo_desktop_modal_tags.png"))
     dp.screenshot(path=os.path.join(SHOTS, "memo_tags_desktop_modal.png"))
 
@@ -226,6 +232,12 @@ def run(pw):
           dp.evaluate("""() => { const s = document.getElementById('helpSheet');
             return s.scrollHeight + '/' + s.clientHeight; }"""))
     dp.screenshot(path=os.path.join(SHOTS, "memo_desktop_modal_help.png"))
+    check("데스크톱 도움말: 내용이 길어도 닫기 버튼은 카드 아래에 보임",
+          dp.evaluate("""() => {
+            const c = document.getElementById('helpSheet').getBoundingClientRect();
+            const b = document.getElementById('helpClose').getBoundingClientRect();
+            return b.top >= c.top && b.bottom <= c.bottom + 1 && b.bottom <= window.innerHeight + 1;
+          }"""))
     dp.click("#helpClose")
     dp.wait_for_timeout(450)
 

@@ -97,9 +97,10 @@ git push -u origin main && git push origin main:gh-pages
 - 데스크톱·맥북(넓은 화면)에서 하단에 가로로 길게 뜨던 바텀시트를 **화면 정중앙의 세로 직사각형 모달 카드**로 바꿨다. `@media (min-width:720px)`에서만 적용되고, 모바일은 기존 바텀시트 그대로다.
   - `.sheet`를 `left:50%·top:50%`에 두고 `width:min(460px,92vw)`, `max-height:min(82vh,720px)`, `border-radius:22px`, `padding:22px 24px 24px`, `box-shadow:0 24px 60px rgba(0,0,0,.22)`로 중앙 정렬.
   - 열림/닫힘은 `translate(-50%,-50%) scale(.96) translateY(8px)` → `scale(1) translateY(0)` + opacity로. 바텀시트용 그랩 핸들은 넓은 화면에서 숨긴다.
+  - 내용이 카드보다 길면(꼬리표 관리·도움말) 카드 안에서 스크롤되고, **닫기 버튼은 카드 아래에 붙어** 있다가 같이 움직이지 않는다(`position:sticky`).
   - 닫힌 시트는 `visibility:hidden;pointer-events:none`으로 화면 가운데 클릭을 가로채지 않는다(모바일은 화면 아래로 완전히 내려가 있어 그대로).
   - 로그인 모달도 같은 720px 경계로 맞춰(기존 760px) 넓은 화면에서 중앙 정렬.
-- `verify_modal.py`: **45/45 PASS** — 1440×900에서 편집 시트 `460×541`, 꼬리표 관리·도움말 `460×720`(내용 876px은 카드 안에서 스크롤), 모두 `cx=720/720·cy=450/450`로 정확히 중앙. 복사 시트(클립보드 막힌 화면)도 중앙. 719px는 하단 밀착·전폭·위쪽 모서리 24px, 720px부터 460px 중앙 카드. 모바일 390×844는 하단 밀착·그랩 보임 그대로. Esc 닫힘, 닫힌 시트가 가운데 클릭을 가로채지 않음, 로그인 모달 중앙(420px), 콘솔 오류 0.
+- `verify_modal.py`: **47/47 PASS** — 1440×900에서 편집 시트 `460×545`, 꼬리표 관리·도움말 `460×720`(내용 876px은 카드 안에서 스크롤, 닫기 버튼은 보임), 모두 `cx=720/720·cy=450/450`로 정확히 중앙. 복사 시트(클립보드 막힌 화면)도 중앙. 719px는 하단 밀착·전폭·위쪽 모서리 24px, 720px부터 460px 중앙 카드. 모바일 390×844는 하단 밀착·그랩 보임 그대로. Esc 닫힘, 닫힌 시트가 가운데 클릭을 가로채지 않음, 로그인 모달 중앙(420px), 콘솔 오류 0.
 - 회귀: `verify.py` **28/28**, `verify_tags.py` **40/40**, `verify_sync.py` **33/33**, `verify_miniapp.py` **25/25**, `check_kakao.py` **14/14**. `sw.js` 캐시 `memo-inbox-v5`.
 - 스크린샷: `downloads/memo_desktop_modal_edit.png`, `downloads/memo_desktop_modal_tags.png`, `downloads/memo_mobile_modal_edit.png`, `downloads/memo_mobile_modal_tags.png`
 
