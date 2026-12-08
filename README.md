@@ -75,7 +75,7 @@ create policy "own memo update" on public.memo_inbox for update using (auth.uid(
 
 ## 배포 (GitHub Pages / Vercel 등 정적 호스팅)
 
-**라이브**: https://achiever2520.github.io/memo-inbox/ — 저장소 `achiever2520/memo-inbox`(public), `main`·`gh-pages` 두 브랜치에 같은 내용이 올라가 있고 Pages는 `gh-pages` 루트를 서빙한다(최근 커밋 `4b1377a` 카카오 로그인 버튼, 2026-12-03).
+**라이브**: https://achiever2520.github.io/memo-inbox/ — 저장소 `achiever2520/memo-inbox`(public), `main`·`gh-pages` 두 브랜치에 같은 내용이 올라가 있고 Pages는 `gh-pages` 루트를 서빙한다(최근 커밋 `2cb602e` 기기 간 동기화 수정, 2026-12-08).
 
 `sw.js`·`manifest.json`이 `./` 기준 상대 경로라서 하위 경로 배포도 된다.
 
@@ -92,12 +92,16 @@ git push -u origin main && git push origin main:gh-pages
 
 - 원인: ① `pushRemote()`가 `updateUser`를 먼저 호출하고 실패하면 테이블 upsert까지 건너뜀 ② `pullRemote()`가 `getSession()`의 **토큰 캐시(user_metadata)** 만 읽어서 다른 기기에서 추가한 메모가 영원히 안 보임.
 - 수정: 테이블 upsert를 먼저·독립 실행 + 메타데이터는 보조 백업, 읽을 때는 `auth.getUser()`로 서버 최신값을 받아 3중 병합(로컬·테이블·메타데이터). ☁️ 클릭 = 수동 pull+push. `sw.js` 캐시 `memo-inbox-v3`.
-- `verify_sync.py`: **21/21 PASS** — 기기 A(폰)에 2개 → 기기 B(노트북)에서 그대로 내려옴, B에서 추가 → A에서 ☁️ 클릭해 내려옴, 기기에만 있던 메모 1개가 지워지지 않고 서버에 합쳐져 4개, 테이블 42501 오류 상황에서도 계정 데이터로 저장·`☁️ 동기화됨`, 메모 0개·로그인만 해도 ☁️ 노출, 콘솔 오류 0.
+- `verify_sync.py`: **25/25 PASS**(로컬 · 라이브 동일) — 기기 A(폰)에 2개 → 기기 B(노트북)에서 그대로 내려옴, B에서 추가 → A에서 ☁️ 클릭해 내려옴, B에서 삭제 → A에서도 사라지고 되살아나지 않음, 기기에만 있던 메모 1개가 지워지지 않고 서버에 합쳐져 3개, 자동 재확인에서 불필요한 재업로드 없음, 테이블 42501 오류 상황에서도 계정 데이터로 저장·`☁️ 동기화됨`, 메모 0개·로그인만 해도 ☁️ 노출, 콘솔 오류 0.
 - `verify.py` **28/28**, `check_kakao.py` **14/14**, `verify_miniapp.py` **20/20** 회귀 통과.
 - 스크린샷: `downloads/memo_inbox_sync_desktop.png`, `downloads/memo_inbox_sync_mobile.png`
 
 ```bash
 LD_LIBRARY_PATH=/workspace/libs/root/usr/lib/x86_64-linux-gnu:/workspace/libs/root/lib/x86_64-linux-gnu \
+  python3 projects/memo-inbox/verify_sync.py
+
+# 라이브 버전에 대해서도 같은 검증
+LD_LIBRARY_PATH=... MEMO_BASE="https://achiever2520.github.io/memo-inbox/" \
   python3 projects/memo-inbox/verify_sync.py
 ```
 
