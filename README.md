@@ -79,7 +79,7 @@ create policy "own memo update" on public.memo_inbox for update using (auth.uid(
 
 ## 배포 (GitHub Pages / Vercel 등 정적 호스팅)
 
-**라이브**: https://achiever2520.github.io/memo-inbox/ — 저장소 `achiever2520/memo-inbox`(public), `main`·`gh-pages` 두 브랜치에 같은 내용이 올라가 있고 Pages는 `gh-pages` 루트를 서빙한다(2026-12-09 꼬리표 관리 배포 / 그 전 2026-12-08 기기 간 동기화 수정 `2cb602e`).
+**라이브**: https://achiever2520.github.io/memo-inbox/ — 저장소 `achiever2520/memo-inbox`(public), `main`·`gh-pages` 두 브랜치에 같은 내용이 올라가 있고 Pages는 `gh-pages` 루트를 서빙한다(2026-12-09 넓은 화면 중앙 모달 `c28f8f9` / 같은 날 꼬리표 관리 / 그 전 2026-12-08 기기 간 동기화 수정 `2cb602e`).
 
 `sw.js`·`manifest.json`이 `./` 기준 상대 경로라서 하위 경로 배포도 된다.
 
