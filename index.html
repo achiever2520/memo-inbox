@@ -524,8 +524,8 @@ body.lb-open{overflow:hidden}
 @media (min-width:720px){ .top-btn.round.keys{display:inline-flex} }
 /* 넓은 화면에서는 시트가 화면 가운데라, 토스트가 시트 버튼을 가리지 않게 위쪽으로 */
 @media (min-width:720px){
-  body.sheet-open .toast{bottom:auto;top:calc(20px + env(safe-area-inset-top,0px));transform:translate(-50%,-14px)}
-  body.sheet-open .toast.show{transform:translate(-50%,0)}
+  body.sheet-open #toast{bottom:auto;top:calc(20px + env(safe-area-inset-top,0px));transform:translate(-50%,-14px)}
+  body.sheet-open #toast.show{transform:translate(-50%,0)}
 }
 .keysrows{display:flex;flex-direction:column}
 .keysrow{display:flex;align-items:center;gap:9px;padding:9px 2px;border-bottom:1px solid var(--line)}
