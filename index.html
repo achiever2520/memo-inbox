@@ -43,14 +43,20 @@
 }
 *,*::before,*::after{box-sizing:border-box}
 html,body{margin:0;padding:0}
-html{-webkit-text-size-adjust:100%}
+html{
+  -webkit-text-size-adjust:100%;
+  /* 아이폰 사파리에서 화면 전체가 옆으로 밀리는 문제 — clip은 sticky를 망가뜨리지 않는다 */
+  overflow-x:hidden;overflow-x:clip;
+  max-width:100%;overscroll-behavior-x:none;
+}
 body{
   background:var(--bg); color:var(--text);
   font-family:Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",system-ui,sans-serif;
   font-size:16px; line-height:1.5; letter-spacing:-.01em;
   -webkit-font-smoothing:antialiased;
   padding-bottom:calc(32px + var(--safe-b));
-  min-height:100dvh; overflow-x:hidden;
+  min-height:100dvh; overflow-x:hidden; overflow-x:clip;
+  max-width:100%; overscroll-behavior-x:none;
 }
 button,input,textarea{font:inherit;color:inherit;letter-spacing:inherit}
 button{cursor:pointer;border:0;background:none;padding:0}
@@ -58,13 +64,17 @@ input,textarea{border:0;background:none;outline:none}
 ::selection{background:var(--accent-weak);color:var(--text)}
 .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 
+/* ── 가로 넘침 방지: 어떤 요소도 화면 폭을 넘겨 페이지를 밀지 않게 ── */
+img,svg,video,canvas{max-width:100%}
+.top,.layout,.side,.feed,.group,.items,.item,.item .body,.item .meta,.composer,.composer-wrap,.hintrow,.searchbar,.stats,.guest-note{min-width:0;max-width:100%}
+
 /* ─────────────────────────  헤더  ───────────────────────── */
 .top{
   display:flex;align-items:center;gap:10px;
   padding:calc(14px + env(safe-area-inset-top,0px)) 18px 10px;
   max-width:1160px;margin:0 auto;
 }
-.brand{display:flex;align-items:center;gap:9px;min-width:0}
+.brand{display:flex;align-items:center;gap:9px;min-width:0;flex:0 1 auto}
 .brand-mark{
   width:30px;height:30px;border-radius:9px;flex:none;
   background:linear-gradient(145deg,#4C8DFF,#4F46E5);
@@ -72,18 +82,25 @@ input,textarea{border:0;background:none;outline:none}
   box-shadow:0 4px 12px rgba(49,130,246,.32);
 }
 .brand-mark svg{width:17px;height:17px;display:block}
-.brand h1{font-size:18px;font-weight:800;margin:0;letter-spacing:-.03em;white-space:nowrap}
+.brand h1{font-size:18px;font-weight:800;margin:0;letter-spacing:-.03em;white-space:nowrap;min-width:0;overflow:hidden;text-overflow:ellipsis}
 .top-spacer{flex:1}
 .top-btn{
   display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 12px;
   border-radius:11px;background:var(--surface);color:var(--text2);
   font-size:13.5px;font-weight:700;box-shadow:var(--shadow);
-  max-width:160px;transition:transform .12s ease, background .15s;
+  flex:0 1 auto;min-width:0;max-width:160px;transition:transform .12s ease, background .15s;
 }
 .top-btn:active{transform:scale(.96)}
 .top-btn.round{width:38px;padding:0;justify-content:center;font-size:15px}
 .top-btn.ok{color:var(--accent-ink)}
-.top-btn .who{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.top-btn .who{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:104px}
+@media (max-width:400px){
+  .top{gap:8px;padding-left:14px;padding-right:14px}
+  .brand h1{font-size:17px}
+  .top-btn{padding:0 10px}
+  .top-btn.round{width:36px}
+  .top-btn .who{max-width:78px}
+}
 .sync-pill{font:inherit;font-size:11.5px;font-weight:700;color:var(--sub);white-space:nowrap;padding:5px 7px;border:0;border-radius:9px;background:transparent;cursor:pointer;transition:background .15s,transform .12s ease}
 .sync-pill:active{transform:scale(.94);background:var(--surface2)}
 .sync-pill[hidden]{display:none}
@@ -105,12 +122,14 @@ input,textarea{border:0;background:none;outline:none}
 }
 .composer{
   background:var(--surface);border-radius:var(--r-lg);box-shadow:var(--shadow);
-  padding:12px 12px 12px 16px;display:flex;align-items:flex-end;gap:8px;
+  padding:12px 12px 10px 16px;display:flex;flex-direction:column;align-items:stretch;gap:2px;
+  min-width:0;max-width:100%;
   border:1px solid transparent;transition:border-color .16s ease, box-shadow .16s ease;
 }
+.composer-row{display:flex;align-items:flex-end;gap:8px;min-width:0;max-width:100%}
 .composer:focus-within{border-color:color-mix(in srgb, var(--accent) 45%, transparent);box-shadow:0 0 0 4px color-mix(in srgb, var(--accent) 12%, transparent), var(--shadow)}
 .composer textarea{
-  flex:1;min-height:30px;max-height:180px;resize:none;
+  flex:1;min-width:0;width:100%;min-height:30px;max-height:180px;resize:none;
   font-size:16.5px;line-height:1.45;padding:6px 0 4px;font-weight:500;
 }
 .composer textarea::placeholder{color:var(--sub);font-weight:500}
@@ -142,7 +161,9 @@ input,textarea{border:0;background:none;outline:none}
   display:flex;gap:7px;overflow-x:auto;scrollbar-width:none;
   padding:2px 0 var(--filters-pad,8px);margin:0;
   -webkit-overflow-scrolling:touch;width:100%;min-width:0;max-width:100%;
+  overscroll-behavior-x:contain;
 }
+.fdiv{flex:none;align-self:center;width:1px;height:20px;background:var(--line);margin:0 2px}
 .filters::-webkit-scrollbar{display:none}
 .chip{
   flex:none;display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 14px;
@@ -204,7 +225,7 @@ input,textarea{border:0;background:none;outline:none}
 .item .body{flex:1;min-width:0}
 .item .txt{
   margin:0;font-size:15.5px;line-height:1.5;font-weight:500;
-  white-space:pre-wrap;overflow-wrap:anywhere;max-width:68ch;
+  white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-word;max-width:68ch;
 }
 .item.done .txt{text-decoration:line-through;text-decoration-color:var(--sub);color:var(--text2)}
 .item .meta{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:7px}
@@ -263,7 +284,8 @@ input,textarea{border:0;background:none;outline:none}
   background:var(--surface);border-radius:24px 24px 0 0;
   box-shadow:var(--shadow-lg);
   transform:translateY(102%);transition:transform .26s cubic-bezier(.22,.9,.28,1);
-  max-height:90dvh;overflow:auto;padding:8px 18px calc(20px + var(--safe-b));
+  max-height:90dvh;overflow-y:auto;overflow-x:hidden;max-width:100%;
+  padding:8px 18px calc(20px + var(--safe-b));
   -webkit-overflow-scrolling:touch;
 }
 .sheet.open{transform:translateY(0)}
@@ -346,7 +368,7 @@ input,textarea{border:0;background:none;outline:none}
 @media (min-width:720px){ .modal{align-items:center;padding:24px} }
 .modal-card{
   position:relative;z-index:96;background:var(--surface);border-radius:24px 24px 0 0;
-  width:100%;max-width:420px;padding:20px 20px calc(22px + var(--safe-b));
+  width:100%;max-width:min(420px,100%);padding:20px 20px calc(22px + var(--safe-b));
   box-shadow:var(--shadow-lg);animation:up .24s cubic-bezier(.22,.9,.28,1) both;
 }
 @media (min-width:720px){ .modal-card{border-radius:22px;padding-bottom:22px} }
@@ -416,8 +438,8 @@ input,textarea{border:0;background:none;outline:none}
 /* 도움말 목록 */
 .copybox{
   background:var(--surface2);border-radius:14px;padding:14px 15px;
-  font-size:15.5px;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere;
-  -webkit-user-select:text;user-select:text;max-height:42dvh;overflow:auto;
+  font-size:15.5px;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-word;
+  -webkit-user-select:text;user-select:text;max-height:42dvh;overflow:auto;max-width:100%;
 }
 .rule{display:flex;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);align-items:flex-start}
 .rule:last-child{border-bottom:0}
@@ -429,7 +451,7 @@ input,textarea{border:0;background:none;outline:none}
   position:fixed;left:50%;bottom:calc(24px + var(--safe-b));transform:translate(-50%,20px);
   background:var(--ink);color:var(--ink-text);font-size:13px;font-weight:700;
   padding:11px 16px;border-radius:13px;z-index:120;opacity:0;pointer-events:none;
-  transition:opacity .2s, transform .2s;max-width:88vw;text-align:center;
+  transition:opacity .2s, transform .2s;max-width:min(88vw,420px);text-align:center;overflow-wrap:anywhere;
   box-shadow:0 8px 24px rgba(0,0,0,.2);
 }
 .toast.show{opacity:1;transform:translate(-50%,0)}
@@ -437,6 +459,33 @@ body.sheet-open .toast{bottom:calc(150px + var(--safe-b))}
 /* 꼬리표 관리를 열어 둔 동안은 토스트가 입력칸을 가리지 않게 위쪽에 */
 body.tags-open .toast{bottom:auto;top:calc(14px + env(safe-area-inset-top,0px));transform:translate(-50%,-14px)}
 body.tags-open .toast.show{transform:translate(-50%,0)}
+
+/* ─────────────────────────  시점(언제 볼 메모인지)  ───────────────────────── */
+.hpick{
+  display:flex;align-items:center;flex-wrap:wrap;gap:6px;
+  padding:7px 0 1px;margin-top:5px;border-top:1px solid var(--line);
+  min-width:0;max-width:100%;
+}
+.hpick-lbl{font-size:11.5px;font-weight:800;color:var(--sub);margin-right:1px;letter-spacing:-.01em}
+.hbtn{
+  display:inline-flex;align-items:center;gap:4px;height:28px;padding:0 10px;border-radius:999px;
+  background:var(--surface2);color:var(--sub);font-size:12px;font-weight:800;letter-spacing:-.01em;
+  border:1px solid transparent;flex:none;
+  transition:background .14s, color .14s, transform .1s;
+}
+.hbtn:active{transform:scale(.95)}
+.chip.hz{border:1px solid var(--line);box-shadow:none}
+.chip.hz.on{border-color:transparent}
+.chip.hz .n{margin-left:1px}
+.hbadge{cursor:pointer;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hbadge .dot{width:6px;height:6px;border-radius:50%;flex:none;background:currentColor}
+.hbadge:active{transform:scale(.94)}
+.hzrow{padding-top:0}
+.hrow-lbl{flex:none;align-self:center;font-size:11px;font-weight:800;color:var(--sub);margin-right:0}
+.hzrow{gap:6px}
+.hzrow .chip{height:31px;padding:0 8px;font-size:12.5px;gap:5px}
+.hzrow .chip .n{font-size:11px}
+.hz-inline{font-weight:800}
 
 /* ─────────────────────────  넓은 화면  ───────────────────────── */
 @media (min-width:1024px){
@@ -446,6 +495,8 @@ body.tags-open .toast.show{transform:translate(-50%,0)}
   .filters{
     flex-wrap:wrap;overflow:visible;margin:0;padding:0;
   }
+  .chip.hz{background:var(--surface2);border-color:transparent}
+  .hzrow{margin-bottom:6px}
   .chip{height:34px;padding:0 12px;font-size:13.5px}
   .stats{display:flex;margin-top:4px}
   .feed{padding-top:2px}
@@ -490,10 +541,13 @@ body.tags-open .toast.show{transform:translate(-50%,0)}
   <section class="side">
     <div class="composer-wrap">
       <form class="composer" id="composerForm" autocomplete="off">
-        <textarea id="input" rows="1" placeholder="지금 떠오르는 거, 아무거나 던져요" aria-label="메모 입력" enterkeyhint="send" maxlength="2000"></textarea>
-        <button class="send" id="sendBtn" type="submit" aria-label="저장" disabled>
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5"/><path d="m5.5 11.5 6.5-6.5 6.5 6.5"/></svg>
-        </button>
+        <div class="composer-row">
+          <textarea id="input" rows="1" placeholder="지금 떠오르는 거, 아무거나 던져요" aria-label="메모 입력" enterkeyhint="send" maxlength="2000"></textarea>
+          <button class="send" id="sendBtn" type="submit" aria-label="저장" disabled>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5"/><path d="m5.5 11.5 6.5-6.5 6.5 6.5"/></svg>
+          </button>
+        </div>
+        <div class="hpick" id="hpick" role="group" aria-label="이 메모를 언제 볼지"></div>
       </form>
       <div class="hintrow">
         <div class="hint" id="hint">
@@ -507,6 +561,7 @@ body.tags-open .toast.show{transform:translate(-50%,0)}
         <button type="button" id="searchClose">닫기</button>
       </div>
 
+      <nav class="filters hzrow" id="hfilter" aria-label="시점 필터"></nav>
       <nav class="filters" id="filters" aria-label="꼬리표 필터"></nav>
     </div>
 
@@ -531,6 +586,8 @@ body.tags-open .toast.show{transform:translate(-50%,0)}
   <textarea id="editText" rows="3"></textarea>
   <div class="field-label">꼬리표</div>
   <div class="tagpick" id="editTags"></div>
+  <div class="field-label">언제 다시 볼 메모예요?</div>
+  <div class="tagpick" id="editHorizon"></div>
   <div class="tagadd">
     <input id="customTag" placeholder="새 꼬리표 (#없이)" maxlength="20" autocomplete="off">
     <button type="button" id="addTagBtn">추가</button>
@@ -681,6 +738,28 @@ var RULE_PALETTE = [
 var USER_KW = 3;            // 사용자가 직접 넣은 분류 낱말의 가중치
 var MAX_RULES = 20;         // 꼬리표는 20개까지
 var MAX_TAG_LEN = 12;       // 꼬리표 이름 길이
+
+/* ══════════════════════════════════════════════════════════════
+   시점(horizon) — 이 메모를 언제 다시 볼지
+   메모에 horizon 키가 없으면(예전 메모) '시점 없음'으로 그대로 동작한다.
+   ══════════════════════════════════════════════════════════════ */
+var HORIZONS = [
+  { key:"tomorrow",   label:"내일",   color:"#F97316", bg:"rgba(249,115,22,.16)",  days:1,    title:"당장 내일 볼 메모" },
+  { key:"week",       label:"일주일", color:"#3B82F6", bg:"rgba(59,130,246,.16)",  days:7,    title:"일주일 안에 할 것" },
+  { key:"month",      label:"한 달",  color:"#8B5CF6", bg:"rgba(139,92,246,.16)",  days:30,   title:"한 달 안에 다시 볼 메모" },
+  { key:"five_years", label:"5년 뒤", color:"#10B981", bg:"rgba(16,185,129,.16)",  days:1826, title:"5년 뒤 볼 것" }
+];
+var H_MAP = {};
+HORIZONS.forEach(function(h){ H_MAP[h.key] = h; });
+var hfilter = "전체";       // 시점 필터 — "전체" 또는 horizon 키
+var draftHorizon = null;    // 입력창에서 고른 시점
+
+function horizonOf(it){
+  var k = it && it.horizon;
+  return (k && H_MAP[k]) ? k : null;          // 예전 메모·엉뚝한 값은 시점 없음
+}
+function horizonRule(it){ var k = horizonOf(it); return k ? H_MAP[k] : null; }
+function horizonIndex(k){ for (var i=0;i<HORIZONS.length;i++) if (HORIZONS[i].key === k) return i; return -1; }
 
 /* 지금 쓰는 꼬리표 목록 — 처음엔 기본 세트, 사용자가 고치면 그 목록 */
 var CATS = [], CAT_MAP = {};
@@ -1168,14 +1247,19 @@ function itemHTML(it){
   var isDone = !!it.done;
   var tk = todoKey();
   var hasHall = !!tk && (it.tags||[]).indexOf(tk) !== -1;
-  var check = hasHall
+  var hz = horizonRule(it);
+  // 시점을 고른 메모는 꼬리표와 상관없이 카드에서 바로 끝낼 수 있게
+  var check = (hasHall || hz)
     ? '<button class="check" data-act="done" aria-label="완료 체크" aria-pressed="'+isDone+'">'+URGENT_SVG+'</button>'
+    : "";
+  var hb = hz
+    ? '<button type="button" class="tag hbadge" data-act="horizon" data-h="'+hz.key+'" title="'+hz.title+' · 눌러서 시점 바꾸기" aria-label="'+hz.title+', 눌러서 시점 바꾸기" style="color:'+hz.color+';background:'+hz.bg+';border-color:color-mix(in srgb,'+hz.color+' 40%, transparent)"><span class="dot"></span>'+hz.label+'</button>'
     : "";
   return '<article class="item'+(isDone?' done':'')+(it.id===freshId?' fresh':'')+'" data-id="'+esc(it.id)+'">'
     + check
     + '<div class="body">'
       + '<p class="txt">' + esc(displayText(it)) +'</p>'
-      + '<div class="meta">'+ tagChips(it) + '<span class="time">'+hhmm(it.created)+'</span></div>'
+      + '<div class="meta">'+ hb + tagChips(it) + '<span class="time">'+hhmm(it.created)+'</span></div>'
     + '</div>'
     + '<button class="more" data-act="edit" aria-label="메모 메뉴">⋯</button>'
   + '</article>';
@@ -1216,6 +1300,28 @@ function ensureFilterValid(){
   filter = "전체";
 }
 
+function horizonCounts(){
+  var c = { all: state.items.length };
+  HORIZONS.forEach(function(h){ c[h.key] = 0; });
+  state.items.forEach(function(it){ var k = horizonOf(it); if (k) c[k]++; });
+  return c;
+}
+
+/* 시점 줄: 고른 것만 켜지고, 다시 누르면 해제(전체)된다 */
+function renderHFilters(){
+  var box = document.getElementById("hfilter"); if (!box) return;
+  var hn = horizonCounts();
+  var html = '<span class="hrow-lbl">시점</span>';
+  HORIZONS.forEach(function(h){
+    var on = hfilter === h.key;
+    html += '<button class="chip hz'+(on?" on":"")+'" data-hf="'+h.key+'" aria-pressed="'+on+'" title="'+h.title+'"'
+      + (on ? ' style="background:'+h.color+';color:#fff;border-color:transparent"' : '')+'>'
+      + '<span class="dot" style="background:'+(on?"#fff":h.color)+'"></span>'+h.label
+      + ' <span class="n"'+(on ? ' style="color:rgba(255,255,255,.8)"' : '')+'>'+hn[h.key]+'</span></button>';
+  });
+  box.innerHTML = html;
+}
+
 function renderFilters(){
   var data = allTags();
   var html = '<button class="chip'+(filter==="전체"?" on":"")+'" data-filter="전체">전체 <span class="n">'+data.all+'</span></button>';
@@ -1234,6 +1340,7 @@ function renderFilters(){
 function filteredItems(){
   var q = query.trim().toLowerCase();
   return state.items.filter(function(it){
+    if (hfilter !== "전체" && horizonOf(it) !== hfilter) return false;
     if (filter !== "전체" && (it.tags||[]).indexOf(filter) === -1) return false;
     if (q){
       var hay = (it.text + " " + (it.tags||[]).join(" ")).toLowerCase();
@@ -1245,7 +1352,9 @@ function filteredItems(){
 
 function render(){
   ensureFilterValid();
+  renderHFilters();
   renderFilters();
+  renderHPick();
   renderRuleList();
   var feed = document.getElementById("feed");
   var list = filteredItems();
@@ -1273,12 +1382,15 @@ function render(){
   });
 
   if (!list.length){
-    var isFiltered = filter !== "전체" || query.trim();
+    var isFiltered = filter !== "전체" || query.trim() || hfilter !== "전체";
     html = '<div class="empty">'
       + '<div class="big">'+(isFiltered?"🔍":"🗒️")+'</div>'
       + '<h3>'+(isFiltered ? "여긴 아직 비어 있어요" : "여기가 오늘의 인박스예요")+'</h3>'
       + '<p>'+(isFiltered
-          ? (query.trim() ? "‘"+esc(query.trim())+"’로 찾은 메모가 없어요." : "‘"+esc(filter)+"’ 꼬리표가 붙은 메모가 아직 없어요.")
+          ? (query.trim() ? "‘"+esc(query.trim())+"’로 찾은 메모가 없어요."
+             : (filter === "전체" && hfilter !== "전체")
+               ? "‘"+esc(H_MAP[hfilter].label)+"’ 시점으로 둔 메모가 아직 없어요."
+               : "‘"+esc(filter)+"’ 꼬리표가 붙은 메모가 아직 없어요.")
           : "카톡에 나에게 보내듯 아무거나 한 줄 던져보세요.<br>알아서 꼬리표를 붙여 정리해 둘게요.")+'</p>'
       + (isFiltered ? '' : '<div class="samples">'
           + '<button class="sample" data-sample="릴스 후킹 첫 문장 다시 써보기">릴스 후킹 첫 문장 다시 써보기</button>'
@@ -1314,11 +1426,13 @@ function addMemo(raw){
   if (!text) return;
   var now = Date.now();
   var it = { id:uid(), text:text, tags:computeTags(text), created:now, upd:now, done:false, pinned:false };
+  if (draftHorizon){ it.horizon = draftHorizon; it.horizonSetAt = now; }   // 시점은 고른 메모에만 붙는다
   state.items.unshift(it);
   state.updatedAt = now;
   freshId = it.id;
   saveLocal(); render(); maybeSync();
-  toast("담았어요 · " + (it.tags.length ? it.tags.map(function(t){return "#"+t;}).join(" ") : "분류 없음"));
+  var hz = horizonRule(it);
+  toast("담았어요 · " + (it.tags.length ? it.tags.map(function(t){return "#"+t;}).join(" ") : "분류 없음") + (hz ? " · " + hz.label + " 볼 메모" : ""));
   var input = document.getElementById("input");
   input.value = ""; autoGrow(input); updateHint(); setSendState();
 }
@@ -1337,6 +1451,58 @@ function togglePin(id){
   it.pinned = !it.pinned; touch(it);
   saveLocal(); render(); maybeSync();
   if (editingId === id) syncSheetPin();
+}
+
+/* ── 시점(언제 볼지) 고르기 ── */
+function setHorizon(it, key){
+  if (!it) return;
+  if (key && H_MAP[key]){ it.horizon = key; it.horizonSetAt = Date.now(); }
+  else { delete it.horizon; delete it.horizonSetAt; }
+  touch(it);
+}
+/* 카드의 시점 배지를 누를 때: 내일 → 일주일 → 한 달 → 5년 뒤 → 시점 없음 */
+function cycleHorizon(id){
+  var it = findItem(id); if (!it) return;
+  var cur = horizonIndex(horizonOf(it));            // -1 = 시점 없음
+  var next = cur >= HORIZONS.length - 1 ? null : HORIZONS[cur + 1].key;
+  setHorizon(it, next);
+  saveLocal(); render(); maybeSync();
+  var hz = horizonRule(it);
+  toast(hz ? hz.label + " 볼 메모로 바꿨어요" : "시점을 지웠어요");
+}
+function toggleDraftHorizon(key){
+  draftHorizon = (draftHorizon === key) ? null : key;
+  renderHPick(); updateHint();
+}
+function toggleEditHorizon(key){
+  var it = findItem(editingId); if (!it) return;
+  if (!key || horizonOf(it) === key) setHorizon(it, null);
+  else setHorizon(it, key);
+  renderEditHorizon();
+}
+function renderHPick(){
+  var box = document.getElementById("hpick"); if (!box) return;
+  var html = '<span class="hpick-lbl">언제 볼까</span>';
+  HORIZONS.forEach(function(h){
+    var on = draftHorizon === h.key;
+    html += '<button type="button" class="hbtn'+(on?" on":"")+'" data-h="'+h.key+'" aria-pressed="'+on+'" title="'+h.title+'"'
+      + (on ? ' style="background:'+h.color+';color:#fff"' : '')+'>'+h.label+'</button>';
+  });
+  box.innerHTML = html;
+}
+function renderEditHorizon(){
+  var box = document.getElementById("editHorizon"); if (!box) return;
+  var it = findItem(editingId);
+  var cur = it ? horizonOf(it) : null;
+  var html = "";
+  HORIZONS.forEach(function(h){
+    var on = cur === h.key;
+    html += '<button type="button" class="tagbtn'+(on?" on":"")+'" data-h="'+h.key+'" aria-pressed="'+on+'"'
+      + ' style="'+(on ? "color:"+h.color+";border-color:"+h.color+";background:"+h.bg : "color:var(--text2)")+'">'
+      + h.label+'</button>';
+  });
+  html += '<button type="button" class="tagbtn'+(cur?"":" on")+'" data-h="" aria-pressed="'+(cur?"false":"true")+'" style="color:var(--sub)">시점 없음</button>';
+  box.innerHTML = html;
 }
 function deleteItem(id){
   var it = findItem(id); if (!it) return;
@@ -1392,6 +1558,7 @@ function openEdit(id){
   var ta = document.getElementById("editText");
   ta.value = it.text; autoGrow(ta);
   renderEditTags();
+  renderEditHorizon();
   syncSheetPin();
   var del = document.getElementById("delBtn");
   del.classList.remove("confirm"); del.innerHTML = "🗑 삭제";
@@ -1622,13 +1789,15 @@ function updateHint(){
   var hint = document.getElementById("hint");
   var v = inputEl.value.trim();
   var tags = v ? computeTags(v) : [];
+  var hz = draftHorizon ? H_MAP[draftHorizon] : null;
+  var hzPre = hz ? '<span class="hz-inline" style="color:'+hz.color+'">'+hz.label+' 볼 메모</span> · ' : "";
   if (v && tags.length){
-    hint.innerHTML = "이 메모는 " + tags.map(function(t){
+    hint.innerHTML = hzPre + "이 메모는 " + tags.map(function(t){
       var st = tagStyle(t);
       return '<span class="tag" style="color:'+st.color+';background:'+st.bg+'">#'+esc(t)+'</span>';
     }).join(" ") + " 로 담겨요";
   } else if (v) {
-    hint.innerHTML = "꼬리표 없이 담겨요 · #태그를 직접 써도 돼요";
+    hint.innerHTML = hzPre + "꼬리표 없이 담겨요 · #태그를 직접 써도 돼요";
   } else {
     hint.innerHTML = '<span class="kbd">Enter</span> 저장 · 붙이면 <span class="live">알아서 꼬리표</span>';
   }
@@ -1763,12 +1932,25 @@ function bind(){
     }
   });
 
-  // 필터
+  // 시점 필터
+  document.getElementById("hfilter").addEventListener("click", function(e){
+    var b = e.target.closest(".chip[data-hf]"); if (!b) return;
+    hfilter = (hfilter === b.dataset.hf) ? "전체" : b.dataset.hf;
+    render();
+  });
+
+  // 꼬리표 필터
   document.getElementById("filters").addEventListener("click", function(e){
     var b = e.target.closest(".chip"); if (!b) return;
     if (b.dataset.manage){ openTags(); return; }
     filter = b.dataset.filter;
     render();
+  });
+
+  // 입력창 시점 고르기
+  document.getElementById("hpick").addEventListener("click", function(e){
+    var b = e.target.closest("[data-h]"); if (!b) return;
+    toggleDraftHorizon(b.dataset.h);
   });
 
   // 목록
@@ -1783,6 +1965,7 @@ function bind(){
     var id = art.dataset.id;
     var actBtn = e.target.closest("[data-act]");
     if (actBtn && actBtn.dataset.act === "done"){ toggleDone(id); return; }
+    if (actBtn && actBtn.dataset.act === "horizon"){ cycleHorizon(id); return; }
     openEdit(id);
   });
 
@@ -1849,6 +2032,10 @@ function bind(){
   document.getElementById("editTags").addEventListener("click", function(e){
     var b = e.target.closest("[data-tag]"); if (!b) return;
     toggleSheetTag(b.dataset.tag);
+  });
+  document.getElementById("editHorizon").addEventListener("click", function(e){
+    var b = e.target.closest("[data-h]"); if (!b) return;
+    toggleEditHorizon(b.dataset.h);
   });
   document.getElementById("addTagBtn").addEventListener("click", function(){
     var inp = document.getElementById("customTag");
@@ -1940,6 +2127,11 @@ function bind(){
   });
   window.addEventListener("focus", function(){ if (authUser) pullRemote(); });
   setInterval(function(){ if (!document.hidden && authUser) pullRemote(); }, 25000);
+
+  // 아이폰 사파리에서 페이지가 옆으로 밀리면 바로 제자리로 (넓은 요소가 생겨도 화면이 밀리지 않게)
+  window.addEventListener("scroll", function(){
+    if (window.scrollX !== 0) window.scrollTo(0, window.scrollY);
+  }, { passive:true });
 
   // 규칙 목록
   renderRuleList();
