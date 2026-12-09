@@ -168,7 +168,7 @@ def run(pw, httpd):
         sw = urllib.request.urlopen(BASE.replace("index.html", "") + "sw.js", timeout=20).read().decode("utf-8")
     else:
         sw = open(os.path.join(HERE, "sw.js"), encoding="utf-8").read()
-    check("sw.js 캐시 버전 v6", 'memo-inbox-v6' in sw, sw.split("\n")[1])
+    check("sw.js 캐시 버전 v7", 'memo-inbox-v7' in sw, sw.split("\n")[1])
 
     # ── 1. 기기 A(폰): 메모 두 개 → 서버 업로드 ──
     reset_server()

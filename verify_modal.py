@@ -159,7 +159,10 @@ def run(pw):
     dp.screenshot(path=os.path.join(OUT, "memo_desktop_modal_edit.png"))
     dp.screenshot(path=os.path.join(SHOTS, "memo_desktop_modal_edit.png"))
 
-    # Esc로 닫은 뒤 화면 가운데 클릭이 시트에 먹히지 않는지
+    # Esc: 고치기 본문에 커서가 있으면 한 번은 커서만 빼고(⌥1·⌘↵ 로 이어 쓰라고), 한 번 더 누르면 닫힌다
+    dp.keyboard.press("Escape")
+    dp.wait_for_timeout(300)
+    check("데스크톱: Esc 한 번은 커서만 빠짐(시트 유지)", dp.locator("#editSheet.open").count() == 1)
     dp.keyboard.press("Escape")
     dp.wait_for_timeout(500)
     check("데스크톱: Esc로 편집 시트 닫힘", dp.locator("#editSheet.open").count() == 0)
@@ -179,6 +182,8 @@ def run(pw):
     done = box(dp, "#editSheet")
     check("데스크톱: 열릴 때 살짝 작게 시작해 제자리로", mid["width"] < done["width"] + 0.5 and mid["width"] > 0,
           f"{mid['width']:.1f} → {done['width']:.1f}")
+    dp.keyboard.press("Escape")
+    dp.wait_for_timeout(150)
     dp.keyboard.press("Escape")
     dp.wait_for_timeout(450)
 
@@ -270,6 +275,8 @@ def run(pw):
     check("719px: 위쪽 모서리만 둥글게(24px)", b["radius"] == "24px" and b["radiusBottom"] == "0px",
           f"{b['radius']}/{b['radiusBottom']}")
     bp.keyboard.press("Escape")
+    bp.wait_for_timeout(150)
+    bp.keyboard.press("Escape")
     bp.wait_for_timeout(400)
     bctx.close()
 
@@ -323,6 +330,8 @@ def run(pw):
           f"{b['radius']}/{b['radiusBottom']}")
     check("모바일: 그랩 핸들 보임", grab_display(mp, "editSheet") != "none")
     mp.screenshot(path=os.path.join(OUT, "memo_mobile_modal_edit.png"))
+    mp.keyboard.press("Escape")
+    mp.wait_for_timeout(150)
     mp.keyboard.press("Escape")
     mp.wait_for_timeout(400)
     mp.click("#filters .chip.manage")

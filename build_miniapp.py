@@ -198,12 +198,19 @@ def main():
     end = html.index("})();\n</script>") + len("})();\n</script>")
     html = html[:start] + BOOT.rstrip("\n") + html[end:]
 
-    # Escape 키 처리에서 사라진 로그인 모달 참조 제거
-    html = html.replace('''    if (e.key === "Escape"){
-      if (document.getElementById("authModal").classList.contains("open")) closeAuth();
-      else if (document.getElementById("scrim").classList.contains("open")) closeSheets();''',
-                        '''    if (e.key === "Escape"){
-      if (document.getElementById("scrim").classList.contains("open")) closeSheets();''')
+    # Escape 키 처리에서 사라진 로그인 모달 참조 제거 (앞뒤에 다른 검사가 있어도 줄 단위로 교체)
+    html = html.replace(
+        '      if (authOpen()) closeAuth();\n'
+        '      else if (document.getElementById("scrim").classList.contains("open")) closeSheets();',
+        '      if (document.getElementById("scrim").classList.contains("open")) closeSheets();')
+    html = html.replace(
+        '      if (document.getElementById("authModal").classList.contains("open")) closeAuth();\n'
+        '      else if (document.getElementById("scrim").classList.contains("open")) closeSheets();',
+        '      if (document.getElementById("scrim").classList.contains("open")) closeSheets();')
+    # 미니앱에는 로그인 모달이 없다 — 있지도 않은 요소를 찾지 않게
+    html = html.replace(
+        'function authOpen(){ var el = document.getElementById("authModal"); return !!(el && el.classList.contains("open")); }',
+        'function authOpen(){ return false; }')
 
     os.makedirs(OUT_DIR, exist_ok=True)
     open(OUT, "w", encoding="utf-8").write(html)

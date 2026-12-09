@@ -111,7 +111,7 @@ img,svg,video,canvas{max-width:100%}
   max-width:1160px;margin:0 auto;padding:0 18px;
   display:grid;grid-template-columns:minmax(0,1fr);gap:14px;
 }
-.side{display:flex;flex-direction:column;gap:10px;min-width:0}
+.side{display:flex;flex-direction:column;gap:16px;min-width:0}
 
 /* ─────────────────────────  입력 콤포저  ───────────────────────── */
 .composer-wrap{
@@ -122,7 +122,7 @@ img,svg,video,canvas{max-width:100%}
 }
 .composer{
   background:var(--surface);border-radius:var(--r-lg);box-shadow:var(--shadow);
-  padding:12px 12px 10px 16px;display:flex;flex-direction:column;align-items:stretch;gap:2px;
+  padding:12px 12px 10px 16px;display:flex;flex-direction:column;align-items:stretch;gap:0;
   min-width:0;max-width:100%;
   border:1px solid transparent;transition:border-color .16s ease, box-shadow .16s ease;
 }
@@ -145,7 +145,7 @@ img,svg,video,canvas{max-width:100%}
 
 .hintrow{
   display:flex;align-items:center;gap:8px;flex-wrap:wrap;
-  padding:7px 4px 0;min-height:24px;
+  padding:0 4px;margin-top:12px;min-height:20px;
 }
 .hint{
   display:inline-flex;align-items:center;gap:5px;flex-wrap:wrap;
@@ -155,14 +155,98 @@ img,svg,video,canvas{max-width:100%}
   background:var(--surface3);border-radius:6px;padding:1px 6px;font-size:11.5px;font-weight:700;color:var(--text2);
 }
 .hint .live{color:var(--accent-ink)}
+.composer-row .attachbtn{margin-bottom:4px}
+
+/* ─────────────────────────  사진(붙여넣기·첨부)  ───────────────────────── */
+.composer-foot{
+  display:flex;align-items:center;gap:8px;
+  margin-top:9px;padding-top:9px;border-top:1px solid var(--line);
+  min-width:0;max-width:100%;
+}
+.attachbtn{
+  width:34px;height:34px;border-radius:11px;flex:none;display:grid;place-items:center;
+  background:var(--surface2);color:var(--text2);transition:transform .1s,color .15s;
+  margin-bottom:4px;
+}
+.attachbtn svg{width:17px;height:17px}
+.attachbtn:hover{color:var(--text)}
+.attachbtn:active{transform:scale(.92)}
+.composer.drag{border-color:var(--accent);box-shadow:0 0 0 4px color-mix(in srgb, var(--accent) 14%, transparent), var(--shadow)}
+.draft-imgs{display:flex;flex-wrap:wrap;gap:8px;padding:10px 0 0}
+.draft-imgs[hidden]{display:none}
+.dthumb{position:relative;width:64px;height:64px;border-radius:11px;overflow:hidden;background:var(--surface3);flex:none}
+.dthumb img{width:100%;height:100%;object-fit:cover;display:block}
+.thumb, .ethumb{position:relative;border-radius:11px;overflow:hidden;background:var(--surface3);flex:none;padding:0;border:0}
+.thumb{width:76px;height:76px;display:block}
+.thumb img, .ethumb img{width:100%;height:100%;object-fit:cover;display:block}
+.thumb:active{transform:scale(.97)}
+.imgs{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px;max-width:100%}
+.imgs.one .thumb{width:min(190px,100%);height:auto;max-height:210px}
+.imgs.one .thumb img{height:auto;max-height:210px;object-fit:contain;background:var(--surface2)}
+.rm{
+  position:absolute;top:3px;right:3px;width:19px;height:19px;border-radius:50%;
+  background:rgba(12,16,22,.66);color:#fff;font-size:10px;font-weight:800;
+  display:grid;place-items:center;line-height:1;
+}
+.rm:active{transform:scale(.9)}
+.media-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:10px}
+#editImgs{display:flex;flex-wrap:wrap;gap:8px}
+#editImgs:empty{display:none}
+.ethumb{width:58px;height:58px;display:block;cursor:zoom-in}
+.ethumb .rm{cursor:pointer}
+.addimg{
+  display:inline-flex;align-items:center;gap:5px;height:34px;padding:0 12px;border-radius:10px;
+  background:var(--surface2);color:var(--text2);font-size:12.5px;font-weight:800;
+  transition:transform .1s;
+}
+.addimg svg{width:15px;height:15px}
+.addimg:active{transform:scale(.96)}
+
+/* 키보드 단축키 힌트 — 넓은 화면에서만 아주 작게 */
+.keytip{
+  display:inline-block;margin-left:4px;font-size:9.5px;font-weight:800;letter-spacing:0;
+  color:var(--sub);opacity:.75;vertical-align:1px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;
+}
+.btn-primary .keytip{color:rgba(255,255,255,.72);margin-left:7px;font-size:10.5px;vertical-align:2px}
+.hbtn[aria-pressed="true"] .keytip{color:currentColor;opacity:.8}
+@media (max-width:719px), (hover:none){ .keytip{display:none} }
+
+/* 사진 크게 보기 */
+.lightbox{
+  position:fixed;inset:0;z-index:150;display:none;align-items:center;justify-content:center;
+  background:rgba(8,11,16,.92);padding:calc(20px + env(safe-area-inset-top,0px)) 14px calc(20px + var(--safe-b));
+}
+.lightbox.open{display:flex}
+.lightbox img{max-width:100%;max-height:100%;object-fit:contain;border-radius:12px;box-shadow:0 24px 70px rgba(0,0,0,.55)}
+.lb-close{
+  position:fixed;top:calc(14px + env(safe-area-inset-top,0px));right:14px;width:40px;height:40px;border-radius:50%;
+  background:rgba(255,255,255,.16);color:#fff;font-size:16px;display:grid;place-items:center;z-index:2;
+}
+.lb-nav{
+  position:fixed;top:50%;transform:translateY(-50%);width:40px;height:40px;border-radius:50%;
+  background:rgba(255,255,255,.16);color:#fff;font-size:22px;line-height:1;display:grid;place-items:center;z-index:2;
+}
+.lb-nav.prev{left:10px}
+.lb-nav.next{right:10px}
+.lb-nav[hidden]{display:none}
+.lb-count{
+  position:fixed;bottom:calc(18px + var(--safe-b));left:50%;transform:translateX(-50%);
+  font-size:12.5px;font-weight:800;color:rgba(255,255,255,.9);background:rgba(0,0,0,.45);
+  padding:5px 11px;border-radius:999px;
+}
+.lb-count[hidden]{display:none}
+body.lb-open{overflow:hidden}
 
 /* ─────────────────────────  필터  ───────────────────────── */
 .filters{
-  display:flex;gap:7px;overflow-x:auto;scrollbar-width:none;
-  padding:2px 0 var(--filters-pad,8px);margin:0;
+  display:flex;gap:7px;row-gap:8px;overflow-x:auto;scrollbar-width:none;
+  padding:2px 0 0;margin:0;
   -webkit-overflow-scrolling:touch;width:100%;min-width:0;max-width:100%;
   overscroll-behavior-x:contain;
 }
+/* 사이드바 블록끼리 숨 쉴 틈 — 입력창·힌트·시점·꼬리표·통계가 서로 붙지 않게 */
+#hfilter{margin-top:14px}
+#filters{margin-top:12px}
 .fdiv{flex:none;align-self:center;width:1px;height:20px;background:var(--line);margin:0 2px}
 .filters::-webkit-scrollbar{display:none}
 .chip{
@@ -183,7 +267,7 @@ img,svg,video,canvas{max-width:100%}
 .searchbar{
   display:flex;align-items:center;gap:8px;
   background:var(--surface);border-radius:14px;padding:0 12px;height:44px;
-  box-shadow:var(--shadow);margin:4px 0 8px;
+  box-shadow:var(--shadow);margin:14px 0 0;
 }
 .searchbar svg{width:17px;height:17px;color:var(--sub);flex:none}
 .searchbar input{flex:1;font-size:15px;font-weight:600}
@@ -265,7 +349,7 @@ img,svg,video,canvas{max-width:100%}
 .guest-note[hidden]{display:none}
 
 /* ─────────────────────────  통계(넓은 화면)  ───────────────────────── */
-.stats{display:none;gap:8px}
+.stats{display:none;gap:10px}
 .stat{
   background:var(--surface);border-radius:14px;padding:10px 12px;box-shadow:var(--shadow);flex:1;
 }
@@ -435,6 +519,34 @@ img,svg,video,canvas{max-width:100%}
 .tagfoot{display:flex;justify-content:flex-end;margin-top:10px}
 .linkbtn{font-size:12px;font-weight:800;color:var(--sub);text-decoration:underline;padding:6px 2px}
 
+/* 단축키 안내·변경 */
+.top-btn.round.keys{display:none}
+@media (min-width:720px){ .top-btn.round.keys{display:inline-flex} }
+/* 넓은 화면에서는 시트가 화면 가운데라, 토스트가 시트 버튼을 가리지 않게 위쪽으로 */
+@media (min-width:720px){
+  body.sheet-open .toast{bottom:auto;top:calc(20px + env(safe-area-inset-top,0px));transform:translate(-50%,-14px)}
+  body.sheet-open .toast.show{transform:translate(-50%,0)}
+}
+.keysrows{display:flex;flex-direction:column}
+.keysrow{display:flex;align-items:center;gap:9px;padding:9px 2px;border-bottom:1px solid var(--line)}
+.keysrow:last-child{border-bottom:0}
+.keysrow-main{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
+.keysrow-main b{font-size:13.5px;font-weight:800;letter-spacing:-.01em}
+.keysrow-main span{font-size:11.5px;color:var(--sub);font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.keybadge{
+  flex:none;min-width:54px;text-align:center;padding:5px 9px;border-radius:9px;
+  background:var(--surface2);color:var(--text2);font-size:12px;font-weight:800;
+  font-family:ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:0;white-space:nowrap;
+}
+.keybadge.capturing{background:var(--accent);color:#fff;animation:kapulse 1.1s ease-in-out infinite}
+@keyframes kapulse{0%,100%{opacity:1}50%{opacity:.62}}
+.keysnote{
+  margin-top:10px;padding:9px 12px;border-radius:11px;background:var(--accent-weak);color:var(--accent-ink);
+  font-size:12px;font-weight:700;line-height:1.45;
+}
+.keysnote[hidden]{display:none}
+.keysnote.warn{background:var(--danger-weak);color:var(--danger)}
+
 /* 도움말 목록 */
 .copybox{
   background:var(--surface2);border-radius:14px;padding:14px 15px;
@@ -463,16 +575,16 @@ body.tags-open .toast.show{transform:translate(-50%,0)}
 /* ─────────────────────────  시점(언제 볼 메모인지)  ───────────────────────── */
 .hpick{
   display:flex;align-items:center;flex-wrap:wrap;gap:6px;
-  padding:7px 0 1px;margin-top:5px;border-top:1px solid var(--line);
-  min-width:0;max-width:100%;
+  padding:0;margin:0;min-width:0;max-width:100%;flex:1 1 auto;
 }
 .hpick-lbl{font-size:11.5px;font-weight:800;color:var(--sub);margin-right:1px;letter-spacing:-.01em}
 .hbtn{
-  display:inline-flex;align-items:center;gap:4px;height:28px;padding:0 10px;border-radius:999px;
-  background:var(--surface2);color:var(--sub);font-size:12px;font-weight:800;letter-spacing:-.01em;
+  display:inline-flex;align-items:center;gap:3px;height:27px;padding:0 9px;border-radius:999px;
+  background:var(--surface2);color:var(--sub);font-size:11.5px;font-weight:800;letter-spacing:-.01em;
   border:1px solid transparent;flex:none;
   transition:background .14s, color .14s, transform .1s;
 }
+.hpick .keytip{font-size:8.5px;margin-left:3px;vertical-align:1px}
 .hbtn:active{transform:scale(.95)}
 .chip.hz{border:1px solid var(--line);box-shadow:none}
 .chip.hz.on{border-color:transparent}
@@ -496,9 +608,9 @@ body.tags-open .toast.show{transform:translate(-50%,0)}
     flex-wrap:wrap;overflow:visible;margin:0;padding:0;
   }
   .chip.hz{background:var(--surface2);border-color:transparent}
-  .hzrow{margin-bottom:6px}
+  .hzrow{margin-bottom:0}
   .chip{height:34px;padding:0 12px;font-size:13.5px}
-  .stats{display:flex;margin-top:4px}
+  .stats{display:flex;margin-top:0}
   .feed{padding-top:2px}
   .top{padding-bottom:16px}
   .top-btn:hover{background:var(--surface2)}
@@ -531,6 +643,9 @@ body.tags-open .toast.show{transform:translate(-50%,0)}
   <button class="top-btn round" id="searchBtn" aria-label="검색" title="검색 ( / )">
     <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.6-3.6"/></svg>
   </button>
+  <button class="top-btn round keys" id="keysBtn" aria-label="키보드 단축키" title="키보드 단축키 안내·바꾸기">
+    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="6" width="19" height="12" rx="3"/><path d="M6 10h.01M9.5 10h.01M13 10h.01M16.5 10h.01M18 14H6"/></svg>
+  </button>
   <button class="top-btn round" id="helpBtn" aria-label="도움말" title="이렇게 분류해요">?</button>
   <button class="top-btn" id="authBtn" title="로그인하면 폰·노트북이 이어져요">
     <span class="who">로그인</span>
@@ -543,15 +658,21 @@ body.tags-open .toast.show{transform:translate(-50%,0)}
       <form class="composer" id="composerForm" autocomplete="off">
         <div class="composer-row">
           <textarea id="input" rows="1" placeholder="지금 떠오르는 거, 아무거나 던져요" aria-label="메모 입력" enterkeyhint="send" maxlength="2000"></textarea>
+          <button type="button" class="attachbtn" id="attachBtn" aria-label="사진 붙이기" title="사진 붙이기 · 복사한 사진은 Ctrl/⌘+V">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4.5" width="18" height="15" rx="3"/><circle cx="8.4" cy="9.9" r="1.5"/><path d="m4.6 17.6 4.5-4.3a1.6 1.6 0 0 1 2.2 0l2 1.9 2.2-2.1a1.6 1.6 0 0 1 2.2 0l3.7 3.6"/></svg>
+          </button>
           <button class="send" id="sendBtn" type="submit" aria-label="저장" disabled>
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5"/><path d="m5.5 11.5 6.5-6.5 6.5 6.5"/></svg>
           </button>
         </div>
-        <div class="hpick" id="hpick" role="group" aria-label="이 메모를 언제 볼지"></div>
+        <div class="draft-imgs" id="draftImgs" hidden aria-label="붙인 사진"></div>
+        <div class="composer-foot">
+          <div class="hpick" id="hpick" role="group" aria-label="이 메모를 언제 볼지"></div>
+        </div>
       </form>
       <div class="hintrow">
         <div class="hint" id="hint">
-          <span class="kbd">Enter</span> 저장 · 붙이면 <span class="live">알아서 꼬리표</span>
+          <span class="kbd">Enter</span> 저장 · 붙이면 <span class="live">알아서 꼬리표</span> · 사진은 <span class="kbd">Ctrl/⌘+V</span>
         </div>
       </div>
 
@@ -584,6 +705,13 @@ body.tags-open .toast.show{transform:translate(-50%,0)}
   <h2 id="editTitle">메모 고치기</h2>
   <div class="sub" id="editWhen"></div>
   <textarea id="editText" rows="3"></textarea>
+  <div class="media-row">
+    <div id="editImgs"></div>
+    <button class="addimg" id="editImgAdd" type="button" aria-label="사진 추가">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4.5" width="18" height="15" rx="3"/><circle cx="8.4" cy="9.9" r="1.5"/><path d="m4.6 17.6 4.5-4.3a1.6 1.6 0 0 1 2.2 0l2 1.9 2.2-2.1a1.6 1.6 0 0 1 2.2 0l3.7 3.6"/></svg>
+      <span>사진</span>
+    </button>
+  </div>
   <div class="field-label">꼬리표</div>
   <div class="tagpick" id="editTags"></div>
   <div class="tagadd">
@@ -600,7 +728,7 @@ body.tags-open .toast.show{transform:translate(-50%,0)}
   </div>
   <div class="sheet-actions">
     <button class="btn-ghost" id="editCancel" type="button">닫기</button>
-    <button class="btn-primary" id="editSave" type="button">저장</button>
+    <button class="btn-primary" id="editSave" type="button" title="저장 (Ctrl/⌘+Enter)">저장<span class="keytip">⌘↵</span></button>
   </div>
 </div>
 
@@ -619,9 +747,12 @@ body.tags-open .toast.show{transform:translate(-50%,0)}
   <div class="sub">태그를 안 써도 문장 안의 낱말을 보고 꼬리표를 붙여요. 메모는 ⋯ 로 고치고, 꼬리표 자체는 아래 버튼에서 관리해요.</div>
   <div id="ruleList"></div>
   <button class="linkbtn" type="button" id="helpManageTags" style="display:block;margin:2px 0 0">🏷️ 꼬리표 직접 만들고 고치기 →</button>
+  <button class="linkbtn" type="button" id="helpKeys" style="display:block;margin:2px 0 0">⌨ 단축키 안내·바꾸기 →</button>
   <div class="field-label">이렇게 쓰면 돼요</div>
   <div class="rule"><div class="k"><span class="tag" style="background:var(--accent-weak);color:var(--accent-ink)">단축키</span></div><div class="v"><span class="kbd" style="background:var(--surface3);border-radius:5px;padding:1px 6px;font-weight:700">/</span> 검색 · <span class="kbd" style="background:var(--surface3);border-radius:5px;padding:1px 6px;font-weight:700">Esc</span> 닫기 · 줄바꿈은 Shift+Enter</div></div>
   <div class="rule"><div class="k"><span class="tag" style="background:var(--accent-weak);color:var(--accent-ink)">폰에 설치</span></div><div class="v">사파리에서 열고 <b>공유 → 홈 화면에 추가</b> 하면 앱처럼 1초에 열려요.</div></div>
+  <div class="rule"><div class="k"><span class="tag" style="background:var(--accent-weak);color:var(--accent-ink)">사진</span></div><div class="v">복사한 사진을 입력창에 <b>Ctrl/⌘+V</b>로 붙이거나 🖼 버튼으로 골라 담아요. 메모 하나에 4장까지, 알아서 작게 줄여 저장해요. 사진만 담아도 돼요.</div></div>
+  <div class="rule"><div class="k"><span class="tag" style="background:var(--accent-weak);color:var(--accent-ink)">단축키 2</span></div><div class="v"><b>Ctrl+1~4</b> 시점(내일·일주일·한 달·5년 뒤) · <b>Ctrl+0</b> 해제 · 메모 고치기에서 <b>Ctrl/⌘+Enter</b> 저장, <b>Ctrl+P</b> 고정</div></div>
   <div class="rule"><div class="k"><span class="tag" style="background:var(--accent-weak);color:var(--accent-ink)">동기화</span></div><div class="v">로그인하면 폰·노트북이 같은 계정으로 이어져요. 로그인 전 메모는 로그인할 때 합쳐집니다. 헤더의 ☁️를 누르면 지금 바로 맞춰요.</div></div>
   <div class="sheet-actions"><button class="btn-primary" id="helpClose" type="button">알겠어요</button></div>
 </div>
@@ -642,6 +773,30 @@ body.tags-open .toast.show{transform:translate(-50%,0)}
     <button class="linkbtn" type="button" id="resetTags">기본 꼬리표 7개로 되돌리기</button>
   </div>
   <div class="sheet-actions"><button class="btn-primary" id="tagsClose" type="button">닫기</button></div>
+</div>
+
+<!-- 키보드 단축키 안내 · 변경 -->
+<div class="sheet" id="keysSheet" role="dialog" aria-modal="true" aria-labelledby="keysTitle">
+  <div class="grab"></div>
+  <h2 id="keysTitle">⌨ 키보드 단축키</h2>
+  <div class="sub">내일·일주일 같은 시점은 입력창에서도 <b>⌥(Option)+1~4</b>로 바로 골라요. 각 줄의 <b>변경</b>을 누르고 원하는 키를 누르면 바뀝니다.</div>
+  <div class="keysrows" id="keysRows"></div>
+  <div class="keysnote" id="keysNote" hidden></div>
+  <div class="tagfoot">
+    <button class="linkbtn" type="button" id="keysReset">기본값으로 되돌리기</button>
+  </div>
+  <div class="sheet-actions"><button class="btn-primary" id="keysClose" type="button">닫기</button></div>
+</div>
+
+<input type="file" id="imgFile" accept="image/*" multiple class="sr-only" tabindex="-1" aria-hidden="true">
+
+<!-- 사진 크게 보기 -->
+<div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="사진 크게 보기">
+  <button class="lb-close" id="lbClose" type="button" aria-label="닫기">✕</button>
+  <button class="lb-nav prev" id="lbPrev" type="button" aria-label="이전 사진">‹</button>
+  <img id="lbImg" alt="메모 사진">
+  <button class="lb-nav next" id="lbNext" type="button" aria-label="다음 사진">›</button>
+  <div class="lb-count" id="lbCount"></div>
 </div>
 
 <!-- 로그인 모달 -->
@@ -1255,10 +1410,13 @@ function itemHTML(it){
   var hb = hz
     ? '<button type="button" class="tag hbadge" data-act="horizon" data-h="'+hz.key+'" title="'+hz.title+' · 눌러서 시점 바꾸기" aria-label="'+hz.title+', 눌러서 시점 바꾸기" style="color:'+hz.color+';background:'+hz.bg+';border-color:color-mix(in srgb,'+hz.color+' 40%, transparent)"><span class="dot"></span>'+hz.label+'</button>'
     : "";
+  var txt = displayText(it);
+  var pics = imagesOf(it);
   return '<article class="item'+(isDone?' done':'')+(it.id===freshId?' fresh':'')+'" data-id="'+esc(it.id)+'">'
     + check
     + '<div class="body">'
-      + '<p class="txt">' + esc(displayText(it)) +'</p>'
+      + (txt ? '<p class="txt">' + esc(txt) +'</p>' : '')
+      + imgsHTML(pics)
       + '<div class="meta">'+ hb + tagChips(it) + '<span class="time">'+hhmm(it.created)+'</span></div>'
     + '</div>'
     + '<button class="more" data-act="edit" aria-label="메모 메뉴">⋯</button>'
@@ -1343,7 +1501,7 @@ function filteredItems(){
     if (hfilter !== "전체" && horizonOf(it) !== hfilter) return false;
     if (filter !== "전체" && (it.tags||[]).indexOf(filter) === -1) return false;
     if (q){
-      var hay = (it.text + " " + (it.tags||[]).join(" ")).toLowerCase();
+      var hay = (it.text + " " + (it.tags||[]).join(" ") + (imagesOf(it).length ? " 사진" : "")).toLowerCase();
       if (hay.indexOf(q) === -1) return false;
     }
     return true;
@@ -1423,18 +1581,25 @@ function renderStats(){
    ══════════════════════════════════════════════════════════════ */
 function addMemo(raw){
   var text = String(raw || "").trim();
-  if (!text) return;
+  var pics = draftImages.slice();
+  if (!text && !pics.length) return;          // 사진만 있어도 저장된다
   var now = Date.now();
   var it = { id:uid(), text:text, tags:computeTags(text), created:now, upd:now, done:false, pinned:false };
+  if (pics.length) it.images = pics;          // optional 필드 — 예전 메모는 그대로
   if (draftHorizon){ it.horizon = draftHorizon; it.horizonSetAt = now; }   // 시점은 고른 메모에만 붙는다
   state.items.unshift(it);
   state.updatedAt = now;
   freshId = it.id;
   saveLocal(); render(); maybeSync();
   var hz = horizonRule(it);
-  toast("담았어요 · " + (it.tags.length ? it.tags.map(function(t){return "#"+t;}).join(" ") : "분류 없음") + (hz ? " · " + hz.label + " 볼 메모" : ""));
+  var bits = [];
+  if (pics.length) bits.push("사진 " + pics.length + "장");
+  if (text) bits.push(it.tags.length ? it.tags.map(function(t){return "#"+t;}).join(" ") : "분류 없음");
+  toast("담았어요 · " + bits.join(" · ") + (hz ? " · " + hz.label + " 볼 메모" : ""));
   var input = document.getElementById("input");
-  input.value = ""; autoGrow(input); updateHint(); setSendState();
+  input.value = "";
+  draftImages = []; renderDraftImgs();
+  autoGrow(input); updateHint(); setSendState();
 }
 
 function findItem(id){ for (var i=0;i<state.items.length;i++) if (state.items[i].id === id) return state.items[i]; return null; }
@@ -1482,11 +1647,11 @@ function toggleEditHorizon(key){
 }
 function renderHPick(){
   var box = document.getElementById("hpick"); if (!box) return;
-  var html = '<span class="hpick-lbl">언제 볼까</span>';
-  HORIZONS.forEach(function(h){
+  var html = '<span class="hpick-lbl" title="이 메모를 언제 다시 볼지">언제</span>';
+  HORIZONS.forEach(function(h, i){
     var on = draftHorizon === h.key;
-    html += '<button type="button" class="hbtn'+(on?" on":"")+'" data-h="'+h.key+'" aria-pressed="'+on+'" title="'+h.title+'"'
-      + (on ? ' style="background:'+h.color+';color:#fff"' : '')+'>'+h.label+'</button>';
+    html += '<button type="button" class="hbtn'+(on?" on":"")+'" data-h="'+h.key+'" aria-pressed="'+on+'" title="'+h.title+' · '+esc(comboText(shortcuts["h"+(i+1)], false))+'" aria-label="'+h.title+'"'
+      + (on ? ' style="background:'+h.color+';color:#fff"' : '')+'>'+h.label+'<span class="keytip">'+esc(scHint("h"+(i+1)))+'</span></button>';
   });
   box.innerHTML = html;
 }
@@ -1495,13 +1660,13 @@ function renderEditHorizon(){
   var it = findItem(editingId);
   var cur = it ? horizonOf(it) : null;
   var html = "";
-  HORIZONS.forEach(function(h){
+  HORIZONS.forEach(function(h, i){
     var on = cur === h.key;
-    html += '<button type="button" class="tagbtn'+(on?" on":"")+'" data-h="'+h.key+'" aria-pressed="'+on+'"'
+    html += '<button type="button" class="tagbtn'+(on?" on":"")+'" data-h="'+h.key+'" aria-pressed="'+on+'" title="'+h.title+' · '+esc(comboText(shortcuts["h"+(i+1)], false))+'"'
       + ' style="'+(on ? "color:"+h.color+";border-color:"+h.color+";background:"+h.bg : "color:var(--text2)")+'">'
-      + h.label+'</button>';
+      + h.label+'<span class="keytip">'+esc(scHint("h"+(i+1)))+'</span></button>';
   });
-  html += '<button type="button" class="tagbtn'+(cur?"":" on")+'" data-h="" aria-pressed="'+(cur?"false":"true")+'" style="color:var(--sub)">시점 없음</button>';
+  html += '<button type="button" class="tagbtn'+(cur?"":" on")+'" data-h="" aria-pressed="'+(cur?"false":"true")+'" style="color:var(--sub)">시점 없음<span class="keytip">'+esc(scHint("h0"))+'</span></button>';
   box.innerHTML = html;
 }
 function deleteItem(id){
@@ -1543,10 +1708,12 @@ function openSheet(el){
 }
 function closeSheets(){
   document.getElementById("scrim").classList.remove("open");
-  ["editSheet","helpSheet","copySheet","tagsSheet"].forEach(function(id){ document.getElementById(id).classList.remove("open"); });
+  ["editSheet","helpSheet","copySheet","tagsSheet","keysSheet"].forEach(function(id){ document.getElementById(id).classList.remove("open"); });
+  scCapture = null;
   document.body.classList.remove("sheet-open");
   document.body.style.overflow = "";
   editingId = null; pendingDelete = 0;
+  fileTarget = "draft";
   tagEditKey = null; pendingTagDelete = null;
   document.body.classList.remove("tags-open");
 }
@@ -1557,6 +1724,8 @@ function openEdit(id){
   document.getElementById("editWhen").textContent = fullWhen(it.created);
   var ta = document.getElementById("editText");
   ta.value = it.text; autoGrow(ta);
+  editImages = imagesOf(it);
+  renderEditImgs();
   renderEditTags();
   renderEditHorizon();
   syncSheetPin();
@@ -1566,9 +1735,16 @@ function openEdit(id){
   setTimeout(function(){ ta.focus(); ta.setSelectionRange(ta.value.length, ta.value.length); }, 220);
 }
 function syncSheetPin(){
+  var b = document.getElementById("pinBtn"); if (!b) return;
+  var save = document.getElementById("editSave");
+  if (save){
+    var k = save.querySelector(".keytip");
+    if (k) k.textContent = comboText(shortcuts.save, true);
+    save.title = "저장 (" + comboText(shortcuts.save, false) + ")";
+  }
   var it = findItem(editingId); if (!it) return;
-  var b = document.getElementById("pinBtn");
-  b.innerHTML = (it.pinned ? "📌 <span>고정 해제</span>" : "📌 <span>고정</span>");
+  b.innerHTML = (it.pinned ? "📌 <span>고정 해제</span>" : "📌 <span>고정</span>") + '<span class="keytip">'+esc(scHint("pin"))+'</span>';
+  b.title = (it.pinned ? "고정 해제" : "고정") + " (" + comboText(shortcuts.pin, false) + ")";
   b.style.color = it.pinned ? "var(--accent-ink)" : "";
 }
 function renderEditTags(){
@@ -1601,8 +1777,10 @@ function toggleSheetTag(t){
 function saveEdit(){
   var it = findItem(editingId); if (!it) return;
   var v = document.getElementById("editText").value.trim();
-  if (!v){ toast("내용을 비우지 말아 주세요"); return; }
+  var pics = editImages.slice(0, MAX_IMAGES);
+  if (!v && !pics.length){ toast("내용이나 사진 하나는 남겨 주세요"); return; }
   it.text = v;
+  if (pics.length) it.images = pics; else delete it.images;
   it.tags = (it.tags||[]).slice(0,8);
   touch(it);
   saveLocal(); render(); maybeSync(); closeSheets();
@@ -1776,6 +1954,448 @@ function resetRules(){
   commitRules(defaultRules(), "기본 꼬리표 7개로 되돌렸어요");
 }
 
+/* ══════════════════════════════════════════════════════════════
+   4-1. 사진 — 복사해서 붙여넣기 · 첨부 · 드래그앤드롭
+   메모 객체에는 optional 필드 images:[dataURL] 만 더한다(예전 메모는 그대로).
+   붙인 사진은 canvas로 줄여서(긴 변 1000px, 용량 상한) 저장한다.
+   ══════════════════════════════════════════════════════════════ */
+var MAX_IMAGES = 4;          // 메모 하나에 붙일 수 있는 사진 수
+var IMG_MAX_SIDE = 1000;     // 긴 변 최대 px
+var IMG_QUALITY = 0.78;      // WebP/JPEG 품질
+var IMG_BUDGET = 150000;     // data URL 길이 상한(≈110KB) — 저장소·동기화를 가볍게
+var draftImages = [];        // 입력창에 붙인 사진
+var editImages = [];         // 고치기 시트에서 고치는 사진
+var fileTarget = "draft";    // 파일 선택 창이 어느 쪽으로 담을지
+
+function isImageData(s){ return typeof s === "string" && s.indexOf("data:image/") === 0; }
+function imagesOf(it){
+  if (!it || !Array.isArray(it.images)) return [];
+  return it.images.filter(isImageData).slice(0, MAX_IMAGES);
+}
+
+function encodeCanvas(cv, q){
+  var out = "";
+  try { out = cv.toDataURL("image/webp", q); } catch(e){ out = ""; }
+  if (out && out.indexOf("data:image/webp") === 0) return out;
+  try { out = cv.toDataURL("image/jpeg", q); } catch(e){ out = ""; }
+  return out;
+}
+
+/* 긴 변을 줄이고, 그래도 크면 조금씩 더 줄여 예산 안에 맞춘다 */
+function shrinkImage(img){
+  var w = img.naturalWidth || img.width, h = img.naturalHeight || img.height;
+  if (!w || !h) return "";
+  var side = IMG_MAX_SIDE, q = IMG_QUALITY, out = "";
+  for (var i = 0; i < 4; i++){
+    var scale = Math.min(1, side / Math.max(w, h));
+    var cw = Math.max(1, Math.round(w * scale)), ch = Math.max(1, Math.round(h * scale));
+    var cv = document.createElement("canvas");
+    cv.width = cw; cv.height = ch;
+    var ctx = cv.getContext("2d");
+    if (!ctx) return "";
+    ctx.fillStyle = "#FFFFFF";            // 투명 PNG가 검게 되지 않게
+    ctx.fillRect(0, 0, cw, ch);
+    ctx.drawImage(img, 0, 0, cw, ch);
+    out = encodeCanvas(cv, q);
+    if (!out) return "";
+    if (out.length <= IMG_BUDGET) return out;
+    side = Math.round(side * 0.78);
+    q = Math.max(0.45, q - 0.1);
+  }
+  return out;
+}
+
+function imageFileToData(file, cb){
+  var url = "", done = false;
+  function finish(val){
+    if (done) return; done = true;
+    try { URL.revokeObjectURL(url); } catch(e){}
+    cb(val || "");
+  }
+  try { url = URL.createObjectURL(file); } catch(e){ finish(""); return; }
+  var img = new Image();
+  img.onload = function(){ var out = ""; try { out = shrinkImage(img); } catch(e){ out = ""; } finish(out); };
+  img.onerror = function(){ finish(""); };
+  setTimeout(function(){ finish(""); }, 15000);
+  img.src = url;
+}
+
+function collectImageFiles(files){
+  var out = [];
+  for (var i = 0; i < files.length; i++){
+    var f = files[i];
+    if (f && /^image\//.test(f.type || "")) out.push(f);
+  }
+  return out;
+}
+
+function addImageFiles(files, toEdit){
+  var list = collectImageFiles(files);
+  if (!list.length){ toast("사진 파일만 붙일 수 있어요"); return; }
+  if (toEdit && !editSheetOpen()) toEdit = false;   // 고치기 시트가 닫혔으면 입력창으로
+  var target = toEdit ? editImages : draftImages;
+  var room = MAX_IMAGES - target.length;
+  if (room <= 0){ toast("사진은 한 메모에 " + MAX_IMAGES + "장까지예요"); return; }
+  if (list.length > room) toast("사진은 " + MAX_IMAGES + "장까지라 " + room + "장만 담았어요");
+  var queue = list.slice(0, room);
+  var left = queue.length, fail = 0;
+  queue.forEach(function(f){
+    imageFileToData(f, function(data){
+      if (data) target.push(data); else fail++;
+      if (--left > 0) return;
+      if (toEdit){ renderEditImgs(); }
+      else { renderDraftImgs(); setSendState(); updateHint(); }
+      if (fail) toast("열 수 없는 사진이 있었어요 — JPG·PNG로 저장해서 붙여 주세요");
+      else if (queue.length) toast(queue.length + "장 붙였어요" + (toEdit ? "" : " · Enter로 저장"));
+    });
+  });
+}
+
+function renderDraftImgs(){
+  var box = document.getElementById("draftImgs"); if (!box) return;
+  if (!draftImages.length){ box.hidden = true; box.innerHTML = ""; return; }
+  box.hidden = false;
+  box.innerHTML = draftImages.map(function(src, i){
+    return '<div class="dthumb"><img src="'+esc(src)+'" alt="붙인 사진 '+(i+1)+'">'
+      + '<button type="button" class="rm" data-act="rmdraft" data-i="'+i+'" aria-label="사진 빼기">✕</button></div>';
+  }).join("");
+}
+
+function renderEditImgs(){
+  var box = document.getElementById("editImgs"); if (!box) return;
+  box.innerHTML = editImages.map(function(src, i){
+    return '<div class="ethumb"><img src="'+esc(src)+'" alt="사진 '+(i+1)+'" data-act="big" data-i="'+i+'">'
+      + '<button type="button" class="rm" data-act="rmedit" data-i="'+i+'" aria-label="사진 빼기">✕</button></div>';
+  }).join("");
+}
+
+function pickImages(target){
+  fileTarget = target === "edit" ? "edit" : "draft";
+  var inp = document.getElementById("imgFile");
+  if (!inp) return;
+  try { inp.value = ""; } catch(e){}
+  inp.click();
+}
+
+/* 붙여넣기 — 고치기 시트가 열려 있으면 그 메모에, 아니면 입력창에 */
+function onPasteImages(e){
+  var cd = e.clipboardData; if (!cd || !cd.items) return;
+  var files = [];
+  for (var i = 0; i < cd.items.length; i++){
+    var it = cd.items[i];
+    if (it.kind !== "file" || !/^image\//.test(it.type || "")) continue;
+    var f = null; try { f = it.getAsFile(); } catch(err){ f = null; }
+    if (f) files.push(f);
+  }
+  if (!files.length) return;
+  if (document.getElementById("editSheet").classList.contains("open")){
+    e.preventDefault(); addImageFiles(files, true); return;
+  }
+  if (authOpen()) return;
+  if (document.getElementById("scrim").classList.contains("open")) return;   // 다른 시트가 열려 있음
+  var t = e.target;
+  if (t && /^(INPUT|TEXTAREA)$/.test(t.tagName) && t.id !== "input") return;  // 검색·꼬리표 입력칸
+  e.preventDefault();
+  addImageFiles(files, false);
+}
+
+/* 드래그앤드롭 — 입력창·고치기 본문에 사진을 끌어다 놓으면 담긴다 */
+function bindDrop(){
+  var dz = document.getElementById("composerForm");
+  function hasFiles(e){
+    var t = e.dataTransfer && e.dataTransfer.types;
+    if (!t) return false;
+    for (var i = 0; i < t.length; i++) if (t[i] === "Files") return true;
+    return false;
+  }
+  ["dragenter","dragover"].forEach(function(ev){
+    dz.addEventListener(ev, function(e){ if (!hasFiles(e)) return; e.preventDefault(); dz.classList.add("drag"); });
+  });
+  dz.addEventListener("dragleave", function(e){ if (!dz.contains(e.relatedTarget)) dz.classList.remove("drag"); });
+  dz.addEventListener("drop", function(e){
+    dz.classList.remove("drag");
+    if (!e.dataTransfer || !e.dataTransfer.files || !e.dataTransfer.files.length) return;
+    e.preventDefault(); addImageFiles(e.dataTransfer.files, false);
+  });
+  var et = document.getElementById("editText");
+  ["dragenter","dragover"].forEach(function(ev){
+    et.addEventListener(ev, function(e){ if (hasFiles(e)) e.preventDefault(); });
+  });
+  et.addEventListener("drop", function(e){
+    if (!e.dataTransfer || !e.dataTransfer.files || !e.dataTransfer.files.length) return;
+    e.preventDefault(); addImageFiles(e.dataTransfer.files, true);
+  });
+  // 페이지 밖에 떨어뜨렸을 때 브라우저가 사진을 열어 버리지 않게
+  window.addEventListener("dragover", function(e){ if (hasFiles(e)) e.preventDefault(); });
+  window.addEventListener("drop", function(e){ if (hasFiles(e)) e.preventDefault(); });
+}
+
+/* ── 사진 크게 보기 ── */
+var lbImages = [], lbIndex = 0;
+function openLightbox(list, i){
+  var imgs = (list || []).filter(isImageData);
+  if (!imgs.length) return;
+  lbImages = imgs;
+  lbIndex = Math.max(0, Math.min(parseInt(i, 10) || 0, imgs.length - 1));
+  paintLightbox();
+  document.getElementById("lightbox").classList.add("open");
+  document.body.classList.add("lb-open");
+}
+function paintLightbox(){
+  if (!lbImages.length){ closeLightbox(); return; }
+  document.getElementById("lbImg").src = lbImages[lbIndex];
+  var many = lbImages.length > 1;
+  var cnt = document.getElementById("lbCount");
+  cnt.textContent = (lbIndex + 1) + " / " + lbImages.length;
+  cnt.hidden = !many;
+  document.getElementById("lbPrev").hidden = !many;
+  document.getElementById("lbNext").hidden = !many;
+}
+function stepLightbox(d){
+  if (lbImages.length < 2) return;
+  lbIndex = (lbIndex + d + lbImages.length) % lbImages.length;
+  paintLightbox();
+}
+function closeLightbox(){
+  var lb = document.getElementById("lightbox");
+  if (lb) lb.classList.remove("open");
+  document.body.classList.remove("lb-open");
+  var img = document.getElementById("lbImg");
+  if (img) img.removeAttribute("src");
+  lbImages = [];
+}
+function imgsHTML(imgs){
+  if (!imgs || !imgs.length) return "";
+  return '<div class="imgs'+(imgs.length === 1 ? " one" : "")+'">' + imgs.map(function(src, i){
+    return '<button type="button" class="thumb" data-act="img" data-i="'+i+'" aria-label="사진 '+(i+1)+' 크게 보기">'
+      + '<img src="'+esc(src)+'" alt="메모 사진 '+(i+1)+'" loading="lazy" decoding="async"></button>';
+  }).join("") + '</div>';
+}
+
+/* ══════════════════════════════════════════════════════════════
+   4-2. 키보드 단축키 — 시점(⌥/Ctrl+1~4·0) · 고정 · 바로 저장 + 바꾸기
+   · 맥 Option+숫자는 e.key가 ¡™£¢로 바뀌므로 반드시 e.code로 판별한다.
+   · 단축키 설정은 메모 데이터와 분리된 localStorage 키(SC_LS)에만 저장한다.
+   ══════════════════════════════════════════════════════════════ */
+var SC_LS = "memo_inbox_shortcuts_v1";
+var SC_ACTIONS = [
+  { id:"h1",   label:"내일",      desc:"메모를 내일 다시 보기로",   def:{alt:true, code:"Digit1"} },
+  { id:"h2",   label:"일주일",    desc:"메모를 일주일 뒤로",        def:{alt:true, code:"Digit2"} },
+  { id:"h3",   label:"한 달",     desc:"메모를 한 달 뒤로",        def:{alt:true, code:"Digit3"} },
+  { id:"h4",   label:"5년 뒤",    desc:"메모를 5년 뒤로",         def:{alt:true, code:"Digit4"} },
+  { id:"h0",   label:"시점 해제",  desc:"고른 시점을 지움",         def:{alt:true, code:"Digit0"} },
+  { id:"pin",  label:"고정(핀)",   desc:"고치기에서 이 메모 고정",   def:{alt:true, code:"KeyP"} },
+  { id:"save", label:"바로 저장",  desc:"고치기에서 바로 저장",     def:{meta:true, code:"Enter"} }
+];
+var H_DIGITS = { h1:1, h2:2, h3:3, h4:4, h0:0 };
+var shortcuts = loadShortcuts();
+var scCapture = null;    // 키를 기다리는 중인 액션 id
+var scWarn = "";         // 바꾸기 실패·안내 문구
+
+function isMacLike(){ return /Mac|iPhone|iPad|iPod/.test((navigator.platform || "") + " " + (navigator.userAgent || "")); }
+function copyCombo(c){ return { alt:!!c.alt, ctrl:!!c.ctrl, meta:!!c.meta, shift:!!c.shift, code:String(c.code || "") }; }
+function defaultShortcuts(){ var o = {}; SC_ACTIONS.forEach(function(a){ o[a.id] = copyCombo(a.def); }); return o; }
+function normalizeCombo(c){
+  if (!c || typeof c !== "object" || typeof c.code !== "string" || !c.code) return null;
+  return { alt:!!c.alt, ctrl:!!c.ctrl, meta:!!c.meta, shift:!!c.shift, code:c.code };
+}
+function loadShortcuts(){
+  var out = defaultShortcuts();
+  try {
+    var s = safeParse(localStorage.getItem(SC_LS), null);
+    if (s && typeof s === "object"){
+      SC_ACTIONS.forEach(function(a){ var c = normalizeCombo(s[a.id]); if (c) out[a.id] = c; });
+    }
+  } catch(e){}
+  return out;
+}
+function saveShortcuts(){ try { localStorage.setItem(SC_LS, JSON.stringify(shortcuts)); } catch(e){} }
+
+var KEY_LABEL = { Enter:"↵", NumpadEnter:"↵", Escape:"Esc", Space:"Space", Backspace:"⌫", Delete:"Del", Tab:"Tab",
+  ArrowUp:"↑", ArrowDown:"↓", ArrowLeft:"←", ArrowRight:"→", Comma:",", Period:".", Slash:"/", Semicolon:";",
+  Quote:"'", BracketLeft:"[", BracketRight:"]", Backslash:"\\", Minus:"-", Equal:"=", Backquote:"`" };
+function keyLabel(code){
+  if (!code) return "—";
+  if (/^Digit[0-9]$/.test(code)) return code.slice(5);
+  if (/^Key[A-Z]$/.test(code)) return code.slice(3);
+  if (/^Numpad[0-9]$/.test(code)) return "Num" + code.slice(6);
+  if (KEY_LABEL[code]) return KEY_LABEL[code];
+  return code;
+}
+function comboText(c, compact){
+  if (!c || !c.code) return "—";
+  var mac = isMacLike();
+  var M = mac ? { alt:"⌥", ctrl:"⌃", meta:"⌘", shift:"⇧" } : { alt:"Alt", ctrl:"Ctrl", meta:"Meta", shift:"Shift" };
+  var parts = [];
+  if (c.meta) parts.push(M.meta);
+  if (c.ctrl) parts.push(M.ctrl);
+  if (c.alt) parts.push(M.alt);
+  if (c.shift) parts.push(M.shift);
+  parts.push(keyLabel(c.code));
+  return parts.join(mac ? "" : (compact ? "+" : " + "));
+}
+function scHint(id){ return comboText(shortcuts[id], true); }
+
+/* 같은 키인지 — ⌥↔⌃, ⌘↔⌃는 편의상 서로 통하게 */
+function scMatch(ev, c){
+  if (!c || !c.code || c.code !== ev.code) return false;
+  if (!!c.shift !== !!ev.shift) return false;
+  if (!!c.alt === !!ev.alt && !!c.ctrl === !!ev.ctrl && !!c.meta === !!ev.meta) return true;
+  if (!c.meta && !ev.meta && !!c.alt === !!ev.ctrl && !!c.ctrl === !!ev.alt) return true;
+  if (!c.alt && !ev.alt && !!c.meta === !!ev.ctrl && !!c.ctrl === !!ev.meta) return true;
+  return false;
+}
+function actionForEvent(ev){
+  for (var i = 0; i < SC_ACTIONS.length; i++){
+    if (scMatch(ev, shortcuts[SC_ACTIONS[i].id])) return SC_ACTIONS[i].id;
+  }
+  return null;
+}
+
+function editSheetOpen(){ return document.getElementById("editSheet").classList.contains("open"); }
+function authOpen(){ var el = document.getElementById("authModal"); return !!(el && el.classList.contains("open")); }
+function isTypingField(el){
+  if (!el) return false;
+  var tag = el.tagName || "";
+  return tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || el.isContentEditable === true;
+}
+function horizonKeyOfDigit(n){
+  if (n === 0) return null;
+  return HORIZONS[n - 1] ? HORIZONS[n - 1].key : undefined;
+}
+function applyHorizonShortcut(n){
+  var key = horizonKeyOfDigit(n);
+  if (key === undefined) return;
+  if (editSheetOpen()){
+    var it = findItem(editingId);
+    if (!it) return;
+    var cur = horizonOf(it);
+    setHorizon(it, n === 0 ? null : (cur === key ? null : key));
+    renderEditHorizon();
+    var hz = horizonRule(it);
+    toast(hz ? hz.label + " 볼 메모 · 저장하면 반영돼요" : "시점을 지웠어요");
+    return;
+  }
+  if (authOpen()) return;
+  if (document.getElementById("scrim").classList.contains("open")) return;
+  draftHorizon = (n === 0) ? null : (draftHorizon === key ? null : key);
+  renderHPick(); updateHint();
+  var h2 = draftHorizon ? H_MAP[draftHorizon] : null;
+  toast(h2 ? h2.label + " 볼 메모로 담아요" : "시점을 지웠어요");
+}
+function doPinToggle(){
+  if (!editingId) return;
+  togglePin(editingId);
+  render(); syncSheetPin();
+  var it = findItem(editingId);
+  toast(it && it.pinned ? "📌 고정했어요" : "고정을 풀었어요");
+}
+
+function onShortcutKey(e){
+  if (e.isComposing || e.keyCode === 229) return;
+  var ev = { alt:!!e.altKey, ctrl:!!e.ctrlKey, meta:!!e.metaKey, shift:!!e.shiftKey, code:e.code || "" };
+
+  // 단축키 바꾸기 — 다음에 누른 키를 그대로 저장
+  if (scCapture){
+    e.preventDefault(); e.stopPropagation();
+    if (ev.code === "Escape"){ cancelCapture(); return; }
+    commitCapture(ev);
+    return;
+  }
+  if (!ev.code) return;
+
+  var id = actionForEvent(ev);
+  if (id){
+    if (H_DIGITS[id] !== undefined){
+      if (document.getElementById("keysSheet").classList.contains("open")) return;
+      e.preventDefault(); e.stopPropagation();
+      applyHorizonShortcut(H_DIGITS[id]);
+      return;
+    }
+    if (id === "save"){
+      if (!editSheetOpen()) return;
+      e.preventDefault(); e.stopPropagation();
+      saveEdit();
+      return;
+    }
+    if (id === "pin"){
+      if (!editSheetOpen()) return;
+      e.preventDefault(); e.stopPropagation();
+      doPinToggle();
+      return;
+    }
+  }
+  // 입력칸 밖에서는 숫자 1~4·0 만 눌러도 시점이 바뀐다
+  if (!ev.alt && !ev.ctrl && !ev.meta && !ev.shift && /^Digit[0-4]$/.test(ev.code) && !isTypingField(document.activeElement)){
+    if (document.getElementById("keysSheet").classList.contains("open")) return;
+    if (authOpen()) return;
+    if (document.getElementById("scrim").classList.contains("open")) return;
+    e.preventDefault();
+    applyHorizonShortcut(parseInt(ev.code.slice(5), 10));
+  }
+}
+
+/* ── 단축키 안내·바꾸기 시트 ── */
+function openKeys(){
+  scCapture = null; scWarn = "";
+  renderKeysSheet();
+  openSheet(document.getElementById("keysSheet"));
+}
+function renderKeysSheet(){
+  var box = document.getElementById("keysRows"); if (!box) return;
+  box.innerHTML = SC_ACTIONS.map(function(a){
+    var cap = scCapture === a.id;
+    return '<div class="keysrow" data-k="'+a.id+'">'
+      + '<div class="keysrow-main"><b>'+esc(a.label)+'</b><span>'+esc(a.desc)+'</span></div>'
+      + '<span class="keybadge'+(cap ? " capturing" : "")+'">'+(cap ? "키를 누르세요…" : esc(comboText(shortcuts[a.id])))+'</span>'
+      + '<button type="button" class="minibtn" data-act="change" data-k="'+a.id+'">'+(cap ? "취소" : "변경")+'</button>'
+      + '</div>';
+  }).join("");
+  var note = document.getElementById("keysNote");
+  if (!note) return;
+  if (scWarn){ note.hidden = false; note.className = "keysnote warn"; note.textContent = scWarn; }
+  else if (scCapture){ note.hidden = false; note.className = "keysnote"; note.textContent = "원하는 키를 누르세요 · Esc 로 취소"; }
+  else { note.hidden = true; note.className = "keysnote"; note.textContent = ""; }
+}
+function startCapture(id){
+  scCapture = id; scWarn = "";
+  renderKeysSheet();
+}
+function cancelCapture(){ scCapture = null; scWarn = ""; renderKeysSheet(); }
+function commitCapture(ev){
+  var id = scCapture;
+  if (!(ev.alt || ev.ctrl || ev.meta)){
+    scWarn = "입력창에 글자가 찍히지 않게 ⌥(Option)·⌃(Ctrl)·⌘ 중 하나는 꼭 같이 눌러 주세요";
+    renderKeysSheet();
+    return;
+  }
+  if (/^(Shift|Alt|Control|Meta)(Left|Right)$/.test(ev.code) || ev.code === "CapsLock" || ev.code === "Tab"){
+    scWarn = "그 키는 단독으로 쓸 수 없어요 — 다른 키와 함께 눌러 주세요";
+    renderKeysSheet();
+    return;
+  }
+  var dup = null;
+  SC_ACTIONS.forEach(function(a){ if (a.id !== id && scMatch(ev, shortcuts[a.id])) dup = a; });
+  if (dup){
+    scWarn = "이미 ‘" + dup.label + "’에 쓰고 있는 키예요 — 다른 키를 눌러 주세요";
+    renderKeysSheet();
+    return;
+  }
+  shortcuts[id] = copyCombo(ev);
+  saveShortcuts();
+  scCapture = null; scWarn = "";
+  renderKeysSheet();
+  renderHPick(); renderEditHorizon(); syncSheetPin();
+  toast("단축키를 바꿨어요 · " + comboText(ev));
+}
+function resetShortcuts(){
+  shortcuts = defaultShortcuts();
+  saveShortcuts();
+  scCapture = null; scWarn = "";
+  renderKeysSheet(); renderHPick(); renderEditHorizon(); syncSheetPin();
+  toast("단축키를 기본값으로 되돌렸어요");
+}
+
 /* ── 입력창 ── */
 var inputEl, sendBtn;
 function autoGrow(el){
@@ -1783,7 +2403,13 @@ function autoGrow(el){
   el.style.height = Math.min(el.scrollHeight, 180) + "px";
 }
 function setSendState(){
-  if (sendBtn) sendBtn.disabled = !inputEl.value.trim();
+  if (sendBtn) sendBtn.disabled = !inputEl.value.trim() && !draftImages.length;
+}
+/* 좁은 화면에서는 사진 버튼·저장 버튼에 자리를 내 주고 안내 문구를 짧게 */
+function applyPlaceholder(){
+  if (!inputEl) return;
+  var narrow = window.innerWidth < 720;
+  inputEl.placeholder = narrow ? "생각나는 대로 던져요" : "지금 떠오르는 거, 아무거나 던져요";
 }
 function updateHint(){
   var hint = document.getElementById("hint");
@@ -1791,15 +2417,21 @@ function updateHint(){
   var tags = v ? computeTags(v) : [];
   var hz = draftHorizon ? H_MAP[draftHorizon] : null;
   var hzPre = hz ? '<span class="hz-inline" style="color:'+hz.color+'">'+hz.label+' 볼 메모</span> · ' : "";
+  var picPre = draftImages.length ? '<span class="live">사진 ' + draftImages.length + '장</span> · ' : "";
   if (v && tags.length){
-    hint.innerHTML = hzPre + "이 메모는 " + tags.map(function(t){
+    hint.innerHTML = hzPre + picPre + "이 메모는 " + tags.map(function(t){
       var st = tagStyle(t);
       return '<span class="tag" style="color:'+st.color+';background:'+st.bg+'">#'+esc(t)+'</span>';
     }).join(" ") + " 로 담겨요";
   } else if (v) {
-    hint.innerHTML = hzPre + "꼬리표 없이 담겨요 · #태그를 직접 써도 돼요";
+    hint.innerHTML = hzPre + picPre + "꼬리표 없이 담겨요 · #태그를 직접 써도 돼요";
+  } else if (draftImages.length) {
+    hint.innerHTML = hzPre + picPre + '<span class="kbd">Enter</span> 저장';
   } else {
-    hint.innerHTML = '<span class="kbd">Enter</span> 저장 · 붙이면 <span class="live">알아서 꼬리표</span>';
+    var photoHint = window.innerWidth < 720
+      ? '사진은 <span class="kbd">🖼</span>'
+      : '사진은 <span class="kbd">Ctrl/⌘+V</span>';
+    hint.innerHTML = '<span class="kbd">Enter</span> 저장 · 붙이면 <span class="live">알아서 꼬리표</span> · ' + photoHint;
   }
 }
 
@@ -1919,6 +2551,8 @@ function toast(t){
 function bind(){
   inputEl = document.getElementById("input");
   sendBtn = document.getElementById("sendBtn");
+  applyPlaceholder();
+  window.addEventListener("resize", function(){ applyPlaceholder(); updateHint(); });
 
   document.getElementById("composerForm").addEventListener("submit", function(e){
     e.preventDefault();
@@ -1928,8 +2562,49 @@ function bind(){
   inputEl.addEventListener("keydown", function(e){
     if (e.key === "Enter" && !e.shiftKey && !e.isComposing){
       e.preventDefault();
-      if (inputEl.value.trim()) addMemo(inputEl.value);
+      if (inputEl.value.trim() || draftImages.length) addMemo(inputEl.value);
     }
+  });
+
+  // 사진 — 붙여넣기·첨부 버튼·드래그앤드롭
+  document.getElementById("attachBtn").addEventListener("click", function(){ pickImages("draft"); });
+  document.getElementById("editImgAdd").addEventListener("click", function(){ pickImages("edit"); });
+  document.getElementById("imgFile").addEventListener("change", function(e){
+    var files = e.target.files;
+    if (files && files.length) addImageFiles(files, fileTarget === "edit");
+    e.target.value = "";
+  });
+  document.getElementById("draftImgs").addEventListener("click", function(e){
+    var b = e.target.closest("[data-act='rmdraft']"); if (!b) return;
+    draftImages.splice(parseInt(b.dataset.i, 10), 1);
+    renderDraftImgs(); setSendState(); updateHint();
+  });
+  document.getElementById("editImgs").addEventListener("click", function(e){
+    var rm = e.target.closest("[data-act='rmedit']");
+    if (rm){ editImages.splice(parseInt(rm.dataset.i, 10), 1); renderEditImgs(); return; }
+    var big = e.target.closest("[data-act='big']");
+    if (big){ openLightbox(editImages, parseInt(big.dataset.i, 10)); return; }
+  });
+  document.addEventListener("paste", onPasteImages);
+  bindDrop();
+
+  // 사진 크게 보기
+  document.getElementById("lbClose").addEventListener("click", closeLightbox);
+  document.getElementById("lightbox").addEventListener("click", function(e){ if (e.target.id === "lightbox") closeLightbox(); });
+  document.getElementById("lbPrev").addEventListener("click", function(){ stepLightbox(-1); });
+  document.getElementById("lbNext").addEventListener("click", function(){ stepLightbox(1); });
+
+  // 단축키 (capture — 입력창 안에서도 글자가 찍히지 않게 먼저 가로챈다)
+  document.addEventListener("keydown", onShortcutKey, true);
+
+  // 단축키 안내·바꾸기
+  document.getElementById("keysBtn").addEventListener("click", openKeys);
+  document.getElementById("helpKeys").addEventListener("click", function(){ closeSheets(); openKeys(); });
+  document.getElementById("keysClose").addEventListener("click", closeSheets);
+  document.getElementById("keysReset").addEventListener("click", resetShortcuts);
+  document.getElementById("keysRows").addEventListener("click", function(e){
+    var b = e.target.closest("[data-act='change']"); if (!b) return;
+    if (scCapture === b.dataset.k) cancelCapture(); else startCapture(b.dataset.k);
   });
 
   // 시점 필터
@@ -1966,6 +2641,11 @@ function bind(){
     var actBtn = e.target.closest("[data-act]");
     if (actBtn && actBtn.dataset.act === "done"){ toggleDone(id); return; }
     if (actBtn && actBtn.dataset.act === "horizon"){ cycleHorizon(id); return; }
+    if (actBtn && actBtn.dataset.act === "img"){
+      var pic = findItem(id);
+      openLightbox(pic ? imagesOf(pic) : [], parseInt(actBtn.dataset.i, 10));
+      return;
+    }
     openEdit(id);
   });
 
@@ -2110,9 +2790,19 @@ function bind(){
   // 키보드
   document.addEventListener("keydown", function(e){
     if (e.key === "Escape"){
-      if (document.getElementById("authModal").classList.contains("open")) closeAuth();
+      if (document.getElementById("lightbox").classList.contains("open")){ closeLightbox(); return; }
+      // 고치기 본문에서는 Esc 한 번은 커서만 빼고, 한 번 더 누르면 닫힌다 (Esc → 1 → ⌘↵ 로도 편하게)
+      if (document.getElementById("editSheet").classList.contains("open") && document.activeElement && document.activeElement.id === "editText"){
+        e.preventDefault(); document.activeElement.blur(); return;
+      }
+      if (authOpen()) closeAuth();
       else if (document.getElementById("scrim").classList.contains("open")) closeSheets();
       else if (!document.getElementById("searchBar").hidden){ searchBar.hidden = true; query=""; document.getElementById("searchInput").value=""; render(); }
+      return;
+    }
+    if (document.getElementById("lightbox").classList.contains("open")){
+      if (e.key === "ArrowLeft"){ e.preventDefault(); stepLightbox(-1); return; }
+      if (e.key === "ArrowRight"){ e.preventDefault(); stepLightbox(1); return; }
     }
     if (e.key === "/" && !/input|textarea/i.test(document.activeElement.tagName)){
       e.preventDefault(); document.getElementById("searchBtn").click();
@@ -2145,6 +2835,7 @@ bind();
 render();
 setSendState();
 updateHint();
+syncSheetPin();
 bootSupabase();
 handleOAuthReturn();
 if (window.innerWidth > 760) setTimeout(function(){ inputEl.focus(); }, 120);
