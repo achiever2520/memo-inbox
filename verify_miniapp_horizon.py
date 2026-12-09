@@ -33,7 +33,8 @@ with sync_playwright() as p:
     txt = pg.inner_text("#feed")
     check("미니앱: 예전 메모 유지", "예전 메모" in txt and "내일 볼 메모" in txt, txt.replace("\n"," / ")[:80])
     check("미니앱: 카드에 시점 배지", pg.eval_on_selector_all(".hbadge","e=>e.map(x=>x.innerText.trim())") == ["내일"])
-    check("미니앱: 시점 필터 줄", pg.eval_on_selector_all("#hfilter .chip","e=>e.length") == 4)
+    check("미니앱: 시점 탭 바(전체+4시점)", pg.eval_on_selector_all("#hfilter .chip","e=>e.length") == 5,
+          pg.eval_on_selector_all("#hfilter .chip","e=>e.length"))
     pg.evaluate("() => document.querySelector('#hpick .hbtn[data-h=\"month\"]').click()")
     pg.fill("#input", "한 달 뒤 볼 것"); pg.press("#input","Enter"); pg.wait_for_timeout(300)
     it = pg.evaluate("() => JSON.parse(localStorage.getItem('memo_inbox_item_' + JSON.parse(localStorage.getItem('memo_inbox_order'))[0]))")
@@ -44,6 +45,10 @@ with sync_playwright() as p:
     pg.reload(wait_until="load"); pg.wait_for_timeout(500)
     t3 = pg.inner_text("#feed")
     check("미니앱: 새로고침 후에도 메모 유지", "한 달 뒤 볼 것" in t3 and "예전 메모" in t3, t3.replace("\n"," / ")[:60])
+    # '전체' 탭으로 필터 해제
+    pg.evaluate("() => document.querySelector('#hfilter .chip[data-hf=\"전체\"]').click()"); pg.wait_for_timeout(250)
+    t4 = pg.inner_text("#feed")
+    check("미니앱: 전체 탭으로 해제", "예전 메모" in t4 and "한 달 뒤 볼 것" in t4, t4.replace("\n"," / ")[:60])
     sw = pg.evaluate("() => ({sw: document.documentElement.scrollWidth, w: innerWidth})")
     check("미니앱: 가로 넘침 없음", sw["sw"] <= sw["w"], sw)
     pg.screenshot(path="/workspace/downloads/memo_horizon_miniapp.png")

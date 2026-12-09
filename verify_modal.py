@@ -2,7 +2,7 @@
 
 확인하는 것
 - 1440x900: 메모 편집·꼬리표 관리·도움말 시트가 화면 정중앙의 세로 직사각형 카드로 뜬다
-  (가로 460px, 최대 높이 min(82vh,720px), 둥근 모서리 22px, 아래에서 올라오지 않음)
+  (가로 560px, 최대 높이 min(88vh,820px), 둥근 모서리 22px, 아래에서 올라오지 않음)
 - 닫힌 시트는 화면 가운데 클릭을 가로채지 않는다(pointer-events/visibility)
 - 720px 경계: 719px 이하는 기존 바텀시트, 720px 이상은 중앙 모달
 - 모바일 390x844는 기존 바텀시트 그대로(하단 밀착·위쪽 모서리만 둥글게·그랩 핸들 보임)
@@ -141,9 +141,16 @@ def run(pw):
     check("데스크톱: 편집 시트 열림", dp.locator("#editSheet.open").count() == 1)
     b = box(dp, "#editSheet")
     check("데스크톱 편집: 화면 정중앙", centered(b), fy(b))
-    check("데스크톱 편집: 가로 460px 카드", 458 <= b["width"] <= 462, b["width"])
+    check("데스크톱 편집: 가로 560px 카드", 558 <= b["width"] <= 562, b["width"])
     check("데스크톱 편집: 세로 카드(높이>가로의 0.8배)", b["height"] > b["width"] * 0.8, b["height"])
-    check("데스크톱 편집: 최대 높이 82vh(720px) 이하", b["height"] <= 721, b["height"])
+    check("데스크톱 편집: 최대 높이 88vh(820px) 이하", b["height"] <= min(0.88 * b["vh"], 820) + 1, b["height"])
+    ets = dp.evaluate("""() => {
+      const ta = document.getElementById('editText'); const cs = getComputedStyle(ta);
+      return {h: ta.offsetHeight, min: cs.minHeight, max: cs.maxHeight, resize: cs.resize};
+    }""")
+    check("데스크톱 편집: 본문 칸 높이 200px 이상", ets["h"] >= 200, ets)
+    check("데스크톱 편집: 본문 칸 max-height 45vh", ets["max"].endswith("px") and abs(float(ets["max"][:-2]) - 0.45 * b["vh"]) < 2, ets["max"])
+    check("데스크톱 편집: 본문 칸 세로 크기 조절 가능(resize:vertical)", ets["resize"] == "vertical", ets["resize"])
     check("데스크톱 편집: 네 모서리 둥글게(22px)", b["radius"] == "22px" and b["radiusBottom"] == "22px",
           f"{b['radius']}/{b['radiusBottom']}")
     check("데스크톱 편집: 떠 있는 그림자(60px)", "60px" in b["shadow"], b["shadow"][:60])
@@ -193,8 +200,8 @@ def run(pw):
     check("데스크톱: 꼬리표 관리 시트 열림", dp.locator("#tagsSheet.open").count() == 1)
     b = box(dp, "#tagsSheet")
     check("데스크톱 꼬리표: 화면 정중앙", centered(b), fy(b))
-    check("데스크톱 꼬리표: 가로 460px 카드", 458 <= b["width"] <= 462, b["width"])
-    check("데스크톱 꼬리표: 최대 높이 720px 이하", b["height"] <= 721, b["height"])
+    check("데스크톱 꼬리표: 가로 560px 카드", 558 <= b["width"] <= 562, b["width"])
+    check("데스크톱 꼬리표: 최대 높이 88vh(820px) 이하", b["height"] <= min(0.88 * b["vh"], 820) + 1, b["height"])
     check("데스크톱 꼬리표: 네 모서리 둥글게(22px)", b["radius"] == "22px", b["radius"])
     check("데스크톱 꼬리표: 세로 넘침 없음(내용은 카드 안에서 스크롤)",
           dp.evaluate("""() => {
@@ -228,7 +235,7 @@ def run(pw):
     dp.wait_for_timeout(450)
     b = box(dp, "#helpSheet")
     check("데스크톱 도움말: 화면 정중앙", centered(b), fy(b))
-    check("데스크톱 도움말: 최대 높이 720px 이하", b["height"] <= 721, b["height"])
+    check("데스크톱 도움말: 최대 높이 88vh(820px) 이하", b["height"] <= min(0.88 * b["vh"], 820) + 1, b["height"])
     check("데스크톱 도움말: 내용이 길면 카드 안에서 스크롤",
           dp.evaluate("""() => {
             const s = document.getElementById('helpSheet');
@@ -286,7 +293,7 @@ def run(pw):
     cp.locator(".item").first.locator(".txt").click()
     cp.wait_for_timeout(450)
     b = box(cp, "#editSheet")
-    check("720px: 중앙 모달로 바뀜", centered(b, 2.5, 2.5) and 458 <= b["width"] <= 462, fy(b))
+    check("720px: 중앙 모달로 바뀜", centered(b, 2.5, 2.5) and 558 <= b["width"] <= 562, fy(b))
     cp.screenshot(path=os.path.join(SHOTS, "memo_desktop_modal_720.png"))
     cctx.close()
 
@@ -310,7 +317,7 @@ def run(pw):
     check("데스크톱 복사 시트 열림(클립보드 막힌 화면)", kp.locator("#copySheet.open").count() == 1)
     b = box(kp, "#copySheet")
     check("데스크톱 복사: 화면 정중앙", centered(b), fy(b))
-    check("데스크톱 복사: 가로 460px 카드", 458 <= b["width"] <= 462, b["width"])
+    check("데스크톱 복사: 가로 560px 카드", 558 <= b["width"] <= 562, b["width"])
     kp.screenshot(path=os.path.join(SHOTS, "memo_desktop_modal_copy.png"))
     kp.click("#copyClose")
     kp.wait_for_timeout(400)

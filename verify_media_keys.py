@@ -1,7 +1,8 @@
 """메모 인박스 — 사이드바 여백 · 사진 붙여넣기 · 키보드 단축키 검증.
 
-1) 여백: 1440×900 · 1280×800 · 390×844 에서 입력창→힌트→시점→꼬리표→통계 사이 간격이
-   충분하고(겹침 0) 가로 넘침이 없는지.
+1) 여백: 1440×900 · 1280×800 · 390×844 에서 입력창→힌트→꼬리표→통계 사이 간격이
+   충분하고(겹침 0), 시점 탭 바가 사이드바 밖 메모 목록 바로 위에 있는지, 가로 넘침이 없는지.
+   데스크톱 메모칸은 150px 이상에 세로 크기 조절(resize:vertical), 모바일은 기존 콤팩트.
 2) 사진: 붙여넣기(Ctrl+V) · 파일 선택 · 드래그앤드롭 · 사진만 저장 · 새로고침 유지 ·
    확대 보기 · 고치기 시트에서 추가/삭제 · MAX 4장 · 용량 예산.
 3) 단축키: ⌥/Ctrl+1~4·0(입력창 안에서 글자 안 찍힘) · ⌘/Ctrl+Enter 저장 · ⌥P 고정 ·
@@ -113,30 +114,47 @@ def gaps(page):
       const g = s => { const e = document.querySelector(s); if (!e) return null;
         const r = e.getBoundingClientRect(); const cs = getComputedStyle(e);
         if (cs.display === 'none' || (!r.width && !r.height)) return null;
-        return {top: r.top, bottom: r.bottom, h: r.height}; };
+        return {top: r.top, bottom: r.bottom, left: r.left, right: r.right, h: r.height, w: r.width}; };
       const c = g('#composerForm'), hint = g('#hint'), hf = g('#hfilter'), f = g('#filters'), st = g('#stats');
-      return {composer: c, hint: hint, hfilter: hf, filters: f, stats: st,
+      const feed = g('#feed'), side = g('.side');
+      const ta = document.querySelector('.composer textarea'); const tcs = getComputedStyle(ta);
+      return {composer: c, hint: hint, hfilter: hf, filters: f, stats: st, feed: feed, side: side,
+              ta: {h: ta.offsetHeight, min: tcs.minHeight, max: tcs.maxHeight, resize: tcs.resize, vh: innerHeight},
               sw: document.documentElement.scrollWidth, iw: window.innerWidth};
     }""")
 
 
 def check_spacing(page, label, need_stats):
+    """사이드바에는 꼬리표·통계만, 시점 탭 바는 메모 목록 맨 위에 따로 있는지."""
     g = gaps(page)
-    c, hint, hf, f, st = g["composer"], g["hint"], g["hfilter"], g["filters"], g["stats"]
+    c, hint, hf, f, st, feed, side = g["composer"], g["hint"], g["hfilter"], g["filters"], g["stats"], g["feed"], g["side"]
     check(f"{label}: 가로 넘침 없음", g["sw"] <= g["iw"] + 1, f'{g["sw"]}/{g["iw"]}')
-    if not (c and hint and hf and f):
-        check(f"{label}: 사이드바 블록 측정", False, g)
+    if not (c and hint and f and hf and feed and side):
+        check(f"{label}: 블록 측정", False, g)
         return
-    d1, d2, d3 = hint["top"] - c["bottom"], hf["top"] - hint["bottom"], f["top"] - hf["bottom"]
+    d1, d3 = hint["top"] - c["bottom"], f["top"] - hint["bottom"]
     check(f"{label}: 입력창→힌트 간격 ≥12", d1 >= 11.5, round(d1, 1))
-    check(f"{label}: 힌트→시점 간격 ≥14", d2 >= 13.5, round(d2, 1))
-    check(f"{label}: 시점→꼬리표 간격 ≥12", d3 >= 11.5, round(d3, 1))
+    check(f"{label}: 힌트→꼬리표 간격 ≥12", d3 >= 11.5, round(d3, 1))
     if need_stats and st:
         d4 = st["top"] - f["bottom"]
         check(f"{label}: 꼬리표→통계 간격 ≥16", d4 >= 15.5, round(d4, 1))
-    # 겹침 없음
-    overlap = (hint["top"] < c["bottom"] - 0.5) or (hf["top"] < hint["bottom"] - 0.5) or (f["top"] < hf["bottom"] - 0.5)
+    # 시점 탭 바는 사이드바가 아니라 메모 목록 바로 위에
+    check(f"{label}: 시점 탭 바가 사이드바 밖", hf["left"] >= side["right"] - 1 or hf["top"] >= side["bottom"] - 1,
+          f'hf=({hf["left"]:.0f},{hf["top"]:.0f}) side=({side["left"]:.0f}-{side["right"]:.0f},{side["top"]:.0f}-{side["bottom"]:.0f})')
+    check(f"{label}: 시점 탭 바가 목록 바로 위", 0 <= feed["top"] - hf["bottom"] <= 22,
+          round(feed["top"] - hf["bottom"], 1))
+    # 겹침 없음 (사이드바 블록끼리, 그리고 시점 탭 바는 목록 위에만)
+    overlap = (hint["top"] < c["bottom"] - 0.5) or (f["top"] < hint["bottom"] - 0.5) or (feed["top"] < hf["bottom"] - 0.5)
     check(f"{label}: 블록 겹침 0", not overlap, "")
+    # 입력칸: 데스크톱은 넉넉하게 + 직접 크기 조절, 모바일은 기존처럼 콤팩트
+    ta = g["ta"]
+    if g["iw"] >= 720:
+        check(f"{label}: 입력칸 높이 150px 이상", ta["h"] >= 150, ta["h"])
+        check(f"{label}: 입력칸 max-height 45vh", ta["max"].endswith("px") and abs(float(ta["max"][:-2]) - 0.45 * ta["vh"]) < 2, ta["max"])
+        check(f"{label}: 입력칸 세로 크기 조절 가능(resize:vertical)", ta["resize"] == "vertical", ta["resize"])
+    else:
+        check(f"{label}: 모바일 입력칸은 기존 콤팩트(120px 이하)", ta["h"] <= 120, ta["h"])
+        check(f"{label}: 모바일은 크기 조절 손잡이 없음", ta["resize"] == "none", ta["resize"])
 
 
 def run():
