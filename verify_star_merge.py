@@ -840,20 +840,30 @@ def swipe_desktop_mouse(browser):
 def main():
     httpd = serve(HERE, PORT)
     mini = serve(MINIAPP_DIR, MINI_PORT) if os.path.exists(os.path.join(MINIAPP_DIR, "index.html")) else None
+    # 메모리가 빠듯한 환경에서는 구역을 나누어 돌릴 수 있다: MEMO_SECTIONS=star,merge
+    pick = [s for s in os.environ.get("MEMO_SECTIONS", "").split(",") if s]
+    def want(name):
+        return not pick or name in pick
     with sync_playwright() as pw:
         browser = pw.chromium.launch()
-        star_mobile(browser)
-        merge_mobile(browser)
-        scroll_and_zoom_mobile(browser)
-        desktop(browser)
-        try:
-            sync_star_merge(browser)
-        except Exception as e:      # 목 서버를 못 쓰는 환경이면 건너뛴다
-            check("동기화 검증 실행", False, repr(e))
-        if mini:
+        if want("star"):
+            star_mobile(browser)
+        if want("merge"):
+            merge_mobile(browser)
+        if want("scroll"):
+            scroll_and_zoom_mobile(browser)
+        if want("desktop"):
+            desktop(browser)
+        if want("sync"):
+            try:
+                sync_star_merge(browser)
+            except Exception as e:      # 목 서버를 못 쓰는 환경이면 건너뛴다
+                check("동기화 검증 실행", False, repr(e))
+        if want("miniapp") and mini:
             miniapp(browser)
-        swipe_mobile(browser)
-        swipe_desktop_mouse(browser)
+        if want("swipe"):
+            swipe_mobile(browser)
+            swipe_desktop_mouse(browser)
         browser.close()
     httpd.shutdown()
     if mini:
