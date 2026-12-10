@@ -126,6 +126,7 @@ bind();
 render();
 setSendState();
 updateHint();
+paintDraftStar();
 if (window.innerWidth > 760) setTimeout(function(){ inputEl.focus(); }, 140);
 })();
 </script>

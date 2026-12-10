@@ -75,6 +75,11 @@ def add_memo(page, text):
     hint = page.inner_text("#hint")
     page.press("#input", "Enter")
     page.wait_for_timeout(260)
+    # 같은 꼬리표 메모가 있으면 저장할 때 '이어서 합칠까요?' 확인 시트가 뜬다
+    # (v9 추가 기능) — 이 테스트는 항상 새 메모로 저장한다.
+    if page.evaluate("document.getElementById('mergeSheet').classList.contains('open')"):
+        page.click("#mergeNewBtn")
+        page.wait_for_timeout(300)
     return hint
 
 

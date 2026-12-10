@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>메모 인박스 — 생각나는 대로 던지는 곳</title>
 <meta name="description" content="생각나는 대로 한 줄 던지면 알아서 꼬리표가 붙는 초고속 메모 인박스. 폰과 노트북이 실시간으로 이어집니다.">
 <meta name="color-scheme" content="light dark">
@@ -25,6 +25,7 @@
   --accent:#3182F6; --accent-ink:#1B64DA; --accent-weak:#E8F1FE;
   --ink:#191F28; --ink-text:#FFFFFF;
   --danger:#F04452; --danger-weak:#FEECEE;
+  --star:#F5A524; --star-ink:#A96A00; --star-weak:#FFF4E0;
   --shadow:0 1px 2px rgba(16,24,40,.04), 0 8px 24px rgba(16,24,40,.05);
   --shadow-lg:0 12px 40px rgba(16,24,40,.16);
   --r-lg:22px; --r-md:16px; --r-sm:12px;
@@ -37,6 +38,7 @@
     --accent:#4C8DFF; --accent-ink:#8AB6FF; --accent-weak:#16243A;
     --ink:#EDF0F4; --ink-text:#12161C;
     --danger:#FF6B75; --danger-weak:#331C1F;
+    --star:#FFC24B; --star-ink:#FFD98A; --star-weak:#3A2E14;
     --shadow:0 1px 2px rgba(0,0,0,.4), 0 10px 30px rgba(0,0,0,.28);
     --shadow-lg:0 16px 48px rgba(0,0,0,.55);
   }
@@ -48,6 +50,8 @@ html{
   /* 아이폰 사파리에서 화면 전체가 옆으로 밀리는 문제 — clip은 sticky를 망가뜨리지 않는다 */
   overflow-x:hidden;overflow-x:clip;
   max-width:100%;overscroll-behavior-x:none;
+  /* 앱 안에서는 확대하지 않는다 — 두 손가락 확대(pinch)와 두 번 탭 확대 모두 막고 스크롤만 남긴다 */
+  touch-action:pan-x pan-y;
 }
 body{
   background:var(--bg); color:var(--text);
@@ -57,8 +61,14 @@ body{
   padding-bottom:calc(32px + var(--safe-b));
   min-height:100dvh; overflow-x:hidden; overflow-x:clip;
   max-width:100%; overscroll-behavior-x:none;
+  touch-action:pan-x pan-y;
 }
 button,input,textarea{font:inherit;color:inherit;letter-spacing:inherit}
+button,[role="button"],a{touch-action:manipulation}
+/* 아이폰은 글자가 16px보다 작은 입력칸을 누르면 화면을 저절로 확대한다 — 좁은 화면에서는 16px로 고정 */
+@media (max-width:719px){
+  input,textarea,select{font-size:16px !important}
+}
 button{cursor:pointer;border:0;background:none;padding:0}
 input,textarea{border:0;background:none;outline:none}
 ::selection{background:var(--accent-weak);color:var(--text)}
@@ -292,13 +302,15 @@ body.lb-open{overflow:hidden}
 .group-head .count{margin-left:auto;font-size:12px;color:var(--sub);font-weight:700;font-variant-numeric:tabular-nums}
 .group.pin .group-head h2{color:var(--accent-ink)}
 .items{display:flex;flex-direction:column;gap:8px}
-
 .item{
   display:flex;gap:10px;align-items:flex-start;
   background:var(--surface);border-radius:var(--r-md);
   padding:13px 12px 13px 14px;box-shadow:var(--shadow);
-  border:1px solid transparent;transition:border-color .15s, background .15s;
-  animation:pop .26s cubic-bezier(.2,.8,.3,1) both;
+  border:1px solid transparent;transition:border-color .15s, background .15s, transform .2s cubic-bezier(.22,.9,.28,1);
+  /* 주의: fill-mode(both)를 쓰면 마지막 keyframe의 transform:none이 늘 이겨서 스와이프 이동이 먹힌다 */
+  animation:pop .26s cubic-bezier(.2,.8,.3,1);
+  /* 가로 스와이프는 JS가 받아 처리하고(삭제·⭐), 세로 스크롤은 브라우저가 그대로 */
+  touch-action:pan-y;
 }
 @keyframes pop{from{opacity:0;transform:translateY(-6px) scale(.99)}to{opacity:1;transform:none}}
 .item.fresh{border-color:color-mix(in srgb,var(--accent) 55%, transparent);background:color-mix(in srgb,var(--accent) 5%, var(--surface))}
@@ -367,6 +379,8 @@ body.lb-open{overflow:hidden}
   position:fixed;inset:0;background:rgba(12,16,22,.45);z-index:80;
   opacity:0;pointer-events:none;transition:opacity .2s ease;
   backdrop-filter:blur(2px);-webkit-backdrop-filter:blur(2px);
+  /* 배경(어두운 막)에서 시작한 손가락 움직임은 페이지로 전파하지 않는다 */
+  overscroll-behavior:none;touch-action:none;
 }
 .scrim.open{opacity:1;pointer-events:auto}
 .sheet{
@@ -377,6 +391,8 @@ body.lb-open{overflow:hidden}
   max-height:90dvh;overflow-y:auto;overflow-x:hidden;max-width:100%;
   padding:8px 18px calc(20px + var(--safe-b));
   -webkit-overflow-scrolling:touch;
+  /* 시트 안 스크롤이 끝나도 뒤 페이지가 따라 움직이지 않게 */
+  overscroll-behavior:contain;
 }
 .sheet.open{transform:translateY(0)}
 /* 넓은 화면(데스크톱·맥북): 하단 바텀시트 대신 화면 정중앙의 세로 직사각형 모달 카드 */
@@ -457,6 +473,7 @@ body.lb-open{overflow:hidden}
 /* 로그인 모달 */
 .modal{
   position:fixed;inset:0;z-index:95;display:none;align-items:flex-end;justify-content:center;
+  overscroll-behavior:contain;
   padding:0;
 }
 .modal.open{display:flex}
@@ -563,6 +580,7 @@ body.lb-open{overflow:hidden}
   background:var(--surface2);border-radius:14px;padding:14px 15px;
   font-size:15.5px;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-word;
   -webkit-user-select:text;user-select:text;max-height:42dvh;overflow:auto;max-width:100%;
+  overscroll-behavior:contain;
 }
 .rule{display:flex;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);align-items:flex-start}
 .rule:last-child{border-bottom:0}
@@ -636,6 +654,102 @@ body.tags-open .toast.show{transform:translate(-50%,0)}
 .hzseg .chip.hz.on .n{opacity:.85}
 .hz-inline{font-weight:800}
 
+/* ─────────── ⭐ 중요(별) 표시 · 저장할 때 이어 붙이기 확인 ─────────── */
+/* 카드 오른쪽 아래 별 — 한 번 탭으로 ☆ ↔ ⭐ (누를 때 폭이 바뀌지 않게 자리 고정) */
+.item .star{
+  flex:none;width:30px;height:30px;margin:-4px -5px -4px 0;border-radius:9px;
+  display:grid;place-items:center;color:var(--sub);
+  transition:transform .12s ease, color .16s ease, background .15s ease;
+}
+.item .star svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linejoin:round;stroke-linecap:round}
+.item .star:active{transform:scale(.86);background:var(--surface3)}
+.item .star.on{color:var(--star)}
+.item .star.on svg{fill:currentColor;stroke:currentColor}
+.item.star{border-color:color-mix(in srgb, var(--star) 32%, transparent);background:color-mix(in srgb, var(--star) 6%, var(--surface))}
+.item.star .time{color:color-mix(in srgb, var(--star-ink) 45%, var(--sub))}
+
+/* 꼬리표 필터 줄의 ⭐ 중요 모아보기 — 꼬리표 칩(검정 선택)과 다른 모양으로 구분 */
+.chip.starc{gap:5px}
+.chip.starc svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round}
+.chip.starc[aria-pressed="true"]{
+  background:color-mix(in srgb, var(--star) 15%, var(--surface));color:var(--star-ink);
+  border-color:color-mix(in srgb, var(--star) 42%, transparent);box-shadow:none;
+}
+.chip.starc[aria-pressed="true"] svg{fill:currentColor}
+.chip.starc[aria-pressed="true"] .n{color:var(--star-ink)}
+
+/* 입력창의 ⭐ 중요 토글 */
+.sbtn{
+  flex:none;display:inline-flex;align-items:center;gap:4px;height:27px;padding:0 9px;border-radius:999px;
+  background:var(--surface2);color:var(--sub);font-size:11.5px;font-weight:800;letter-spacing:-.01em;
+  border:1px solid transparent;transition:background .14s, color .14s, transform .1s;
+}
+.sbtn svg{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round}
+.sbtn:active{transform:scale(.95)}
+.sbtn[aria-pressed="true"]{
+  background:color-mix(in srgb, var(--star) 16%, var(--surface));color:var(--star-ink);
+  border-color:color-mix(in srgb, var(--star) 44%, transparent);
+}
+.sbtn[aria-pressed="true"] svg{fill:currentColor}
+
+/* 고치기 시트의 ⭐ 중요 토글 */
+.tagbtn.starbtn{gap:6px}
+.tagbtn.starbtn svg{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round}
+.tagbtn.starbtn.on{
+  color:var(--star-ink);border-color:color-mix(in srgb, var(--star) 48%, transparent);
+  background:color-mix(in srgb, var(--star) 13%, var(--surface));
+}
+.tagbtn.starbtn.on svg{fill:currentColor}
+
+/* 이어 붙이기 확인 시트 */
+.merge-card{
+  background:var(--surface2);border-radius:14px;padding:11px 13px;margin-top:10px;
+  min-width:0;max-width:100%;
+}
+.merge-card .merge-lbl{
+  display:flex;align-items:center;gap:6px;flex-wrap:wrap;
+  font-size:11.5px;font-weight:800;color:var(--sub);letter-spacing:-.01em;margin-bottom:5px;
+}
+.merge-card .merge-txt{
+  font-size:14.5px;line-height:1.5;font-weight:600;white-space:pre-wrap;
+  overflow-wrap:anywhere;word-break:break-word;
+  display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;
+}
+.merge-card .merge-tags{display:flex;flex-wrap:wrap;gap:5px;margin-top:7px}
+.merge-card .merge-tags:empty{display:none}
+.merge-card.new{background:var(--accent-weak)}
+.merge-card.new .merge-lbl{color:var(--accent-ink)}
+.merge-note{font-size:11.5px;color:var(--sub);font-weight:600;margin-top:12px;line-height:1.5}
+
+/* ─────────── 카드 스와이프 — 왼쪽으로 밀면 삭제 · 오른쪽으로 밀면 ⭐ ─────────── */
+.swrow{position:relative;border-radius:var(--r-md);min-width:0;max-width:100%}
+.swrow .item{position:relative;z-index:1}
+/* 카드 뒤에 깔리는 액션 막 — 카드를 밀어야만 드러난다 */
+.swact{
+  position:absolute;top:0;bottom:0;width:52%;max-width:190px;z-index:0;
+  display:flex;align-items:center;border-radius:var(--r-md);
+  font-size:13.5px;font-weight:800;letter-spacing:-.01em;
+  opacity:0;pointer-events:none;transition:opacity .12s ease, background .12s ease;
+  overflow:hidden;
+}
+.swact .swlbl{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.swact .swlbl svg{width:15px;height:15px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round}
+.swact.on .swlbl svg{fill:currentColor}
+.swact.star{left:0;justify-content:flex-start;padding-left:20px;background:color-mix(in srgb, var(--star) 24%, var(--surface));color:var(--star-ink)}
+.swact.del{right:0;justify-content:flex-end;padding-right:20px;background:color-mix(in srgb, var(--danger) 13%, var(--surface));color:var(--danger)}
+.swact.on{background:color-mix(in srgb, var(--star) 34%, var(--surface))}
+.swact.del.on{background:color-mix(in srgb, var(--danger) 20%, var(--surface))}
+.swrow.dragging .item{transition:none;animation:none}
+.swrow.dragging .item:hover{border-color:transparent}
+
+/* 삭제 되돌리기 토스트 */
+.toast.act{display:flex;align-items:center;gap:12px;pointer-events:auto;text-align:left}
+.toast.act #toastAct{
+  flex:none;color:var(--accent-ink);font-weight:800;font-size:13px;
+  background:color-mix(in srgb, var(--accent) 18%, transparent);padding:6px 10px;border-radius:9px;
+}
+.toast.act #toastAct:active{transform:scale(.95)}
+
 /* ─────────────────────────  넓은 화면  ───────────────────────── */
 @media (min-width:1024px){
   /* 왼쪽: 입력·꼬리표·통계 / 오른쪽: 시점 탭 바 + 메모 목록 */
@@ -704,6 +818,7 @@ body.tags-open .toast.show{transform:translate(-50%,0)}
         <div class="draft-imgs" id="draftImgs" hidden aria-label="붙인 사진"></div>
         <div class="composer-foot">
           <div class="hpick" id="hpick" role="group" aria-label="이 메모를 언제 볼지"></div>
+          <button type="button" class="sbtn" id="draftStar" aria-pressed="false" title="이 메모를 ⭐ 중요로 담기" aria-label="이 메모를 중요로 담기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3.7 2.55 5.3 5.83.8-4.25 4.06 1.04 5.8L12 16.9l-5.17 2.76 1.04-5.8L3.62 9.8l5.83-.8z"/></svg><span>중요</span></button>
         </div>
       </form>
       <div class="hintrow">
@@ -759,6 +874,8 @@ body.tags-open .toast.show{transform:translate(-50%,0)}
   </div>
   <div class="field-label">언제 다시 볼 메모예요?</div>
   <div class="tagpick" id="editHorizon"></div>
+  <div class="field-label">중요 표시</div>
+  <div class="tagpick" id="editStar"></div>
   <div class="field-label" style="margin-bottom:0">이 메모로 할 수 있는 것</div>
   <div class="actions">
     <button class="act" id="pinBtn" type="button">📌 <span>고정</span></button>
@@ -768,6 +885,27 @@ body.tags-open .toast.show{transform:translate(-50%,0)}
   <div class="sheet-actions">
     <button class="btn-ghost" id="editCancel" type="button">닫기</button>
     <button class="btn-primary" id="editSave" type="button" title="저장 (Ctrl/⌘+Enter)">저장<span class="keytip">⌘↵</span></button>
+  </div>
+</div>
+
+<!-- 이어 붙이기 확인 시트 (저장할 때만 뜬다) -->
+<div class="sheet" id="mergeSheet" role="dialog" aria-modal="true" aria-labelledby="mergeTitle">
+  <div class="grab"></div>
+  <h2 id="mergeTitle">이어서 합칠까요?</h2>
+  <div class="sub" id="mergeSub"></div>
+  <div class="merge-card">
+    <div class="merge-lbl"><span>기존 메모</span><span id="mergeWhen"></span></div>
+    <div class="merge-txt" id="mergeOldText"></div>
+    <div class="merge-tags" id="mergeOldTags"></div>
+  </div>
+  <div class="merge-card new">
+    <div class="merge-lbl"><span>지금 쓴 내용</span></div>
+    <div class="merge-txt" id="mergeNewText"></div>
+  </div>
+  <div class="merge-note">닫으면 입력한 내용은 그대로 남아 있어요.</div>
+  <div class="sheet-actions">
+    <button class="btn-ghost" id="mergeNewBtn" type="button">새 메모로 저장</button>
+    <button class="btn-primary" id="mergeOkBtn" type="button">이 메모에 합치기</button>
   </div>
 </div>
 
@@ -792,6 +930,9 @@ body.tags-open .toast.show{transform:translate(-50%,0)}
   <div class="rule"><div class="k"><span class="tag" style="background:var(--accent-weak);color:var(--accent-ink)">폰에 설치</span></div><div class="v">사파리에서 열고 <b>공유 → 홈 화면에 추가</b> 하면 앱처럼 1초에 열려요.</div></div>
   <div class="rule"><div class="k"><span class="tag" style="background:var(--accent-weak);color:var(--accent-ink)">사진</span></div><div class="v">복사한 사진을 입력창에 <b>Ctrl/⌘+V</b>로 붙이거나 🖼 버튼으로 골라 담아요. 메모 하나에 4장까지, 알아서 작게 줄여 저장해요. 사진만 담아도 돼요.</div></div>
   <div class="rule"><div class="k"><span class="tag" style="background:var(--accent-weak);color:var(--accent-ink)">단축키 2</span></div><div class="v"><b>Ctrl+1~4</b> 시점(내일·일주일·한 달·5년 뒤) · <b>Ctrl+0</b> 해제 · 메모 고치기에서 <b>Ctrl/⌘+Enter</b> 저장, <b>Ctrl+P</b> 고정</div></div>
+  <div class="rule"><div class="k"><span class="tag" style="background:var(--star-weak);color:var(--star-ink)">⭐ 중요</span></div><div class="v">메모 오른쪽 <b>☆</b>를 누르면 <b>⭐</b>로 바뀌어요. 필터 줄의 <b>⭐ 중요</b>를 누르면 별 표시한 메모만 모아 볼 수 있어요.</div></div>
+  <div class="rule"><div class="k"><span class="tag" style="background:var(--accent-weak);color:var(--accent-ink)">이어 붙이기</span></div><div class="v">같은 꼬리표의 메모가 이미 있을 때는 저장할 때 <b>“이어서 합칠까요?”</b>를 물어요. 합치면 한 메모에 줄로 이어 붙고, 새 메모로 저장할 수도 있어요. 적는 중에는 아무것도 묻지 않아요.</div></div>
+  <div class="rule"><div class="k"><span class="tag" style="background:var(--surface3);color:var(--text2)">밀기</span></div><div class="v">메모를 <b>왼쪽으로 밀면 삭제</b>(6초 동안 <b>되돌리기</b>), <b>오른쪽으로 밀면 ⭐ 중요</b>가 켜지고 꺼져요. 세로로 스크롤할 땐 그냥 넘어가요.</div></div>
   <div class="rule"><div class="k"><span class="tag" style="background:var(--accent-weak);color:var(--accent-ink)">동기화</span></div><div class="v">로그인하면 폰·노트북이 같은 계정으로 이어져요. 로그인 전 메모는 로그인할 때 합쳐집니다. 헤더의 ☁️를 누르면 지금 바로 맞춰요.</div></div>
   <div class="sheet-actions"><button class="btn-primary" id="helpClose" type="button">알겠어요</button></div>
 </div>
@@ -933,6 +1074,11 @@ var USER_KW = 3;            // 사용자가 직접 넣은 분류 낱말의 가�
 var MAX_RULES = 20;         // 꼬리표는 20개까지
 var MAX_TAG_LEN = 12;       // 꼬리표 이름 길이
 
+/* 기본 7종이 아닌 꼬리표 = 사은 님이 직접 만든 '모음 꼬리표'. 이어 붙이기 확인에서 더 적극적으로 묻는다. */
+var DEFAULT_TAG_KEYS = {};
+DEFAULT_CATS.forEach(function(c){ DEFAULT_TAG_KEYS[c.key] = 1; });
+function isCustomTag(t){ return !DEFAULT_TAG_KEYS[t]; }
+
 /* ══════════════════════════════════════════════════════════════
    시점(horizon) — 이 메모를 언제 다시 볼지
    메모에 horizon 키가 없으면(예전 메모) '시점 없음'으로 그대로 동작한다.
@@ -947,6 +1093,11 @@ var H_MAP = {};
 HORIZONS.forEach(function(h){ H_MAP[h.key] = h; });
 var hfilter = "전체";       // 시점 필터 — "전체" 또는 horizon 키
 var draftHorizon = null;    // 입력창에서 고른 시점
+
+/* ⭐ 중요(별) 표시 — 메모에 optional 필드 star:true 만 더한다. 예전 메모는 필드가 없고 '별 없음'으로 동작. */
+var starOnly = false;       // 목록에서 ⭐ 중요 메모만 보기
+var draftStar = false;      // 입력창에서 새 메모에 별을 달지
+function starOf(it){ return !!(it && it.star === true); }
 
 function horizonOf(it){
   var k = it && it.horizon;
@@ -1431,7 +1582,10 @@ function displayText(item){
 }
 
 function tagChips(item){
-  return (item.tags||[]).map(function(t){
+  return tagChipsOf(item && item.tags);
+}
+function tagChipsOf(list){
+  return (list||[]).map(function(t){
     var st = tagStyle(t);
     return '<span class="tag" style="color:'+st.color+';background:'+st.bg+'">'+esc(t)+'</span>';
   }).join("");
@@ -1451,15 +1605,29 @@ function itemHTML(it){
     : "";
   var txt = displayText(it);
   var pics = imagesOf(it);
-  return '<article class="item'+(isDone?' done':'')+(it.id===freshId?' fresh':'')+'" data-id="'+esc(it.id)+'">'
+  var starred = starOf(it);
+  return '<div class="swrow" data-id="'+esc(it.id)+'">'
+    + '<div class="swact star" aria-hidden="true"><span class="swlbl">'+STAR_SVG+(starred?"해제":"중요")+'</span></div>'
+    + '<div class="swact del" aria-hidden="true"><span class="swlbl">🗑 삭제</span></div>'
+    + '<article class="item'+(isDone?' done':'')+(it.id===freshId?' fresh':'')+(starred?' star':'')+'" data-id="'+esc(it.id)+'">'
     + check
     + '<div class="body">'
       + (txt ? '<p class="txt">' + esc(txt) +'</p>' : '')
       + imgsHTML(pics)
-      + '<div class="meta">'+ hb + tagChips(it) + '<span class="time">'+hhmm(it.created)+'</span></div>'
+      + '<div class="meta">'+ hb + tagChips(it)
+        + '<span class="time">'+hhmm(it.created)+'</span>'
+        + '<button type="button" class="star'+(starred?' on':'')+'" data-act="star" aria-pressed="'+starred+'" aria-label="'+(starred?'중요 표시 해제':'중요 메모로 표시')+'" title="'+(starred?'중요 표시 해제':'중요 메모로 표시')+'">'+STAR_SVG+'</button>'
+      + '</div>'
     + '</div>'
     + '<button class="more" data-act="edit" aria-label="메모 메뉴">⋯</button>'
-  + '</article>';
+  + '</article>'
+  + '</div>';
+}
+
+function starCount(){
+  var n = 0;
+  state.items.forEach(function(it){ if (starOf(it)) n++; });
+  return n;
 }
 
 function allTags(){
@@ -1506,6 +1674,7 @@ function horizonCounts(){
 
 /* 시점 탭 바: 메모 목록 맨 위. 꼬리표 칩(색 점)과 섞이지 않게 한 가지 강조색만 쓰는 세그먼트 탭 */
 var HZ_CLOCK_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7.6V12l3 1.8"/></svg>';
+var STAR_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3.7 2.55 5.3 5.83.8-4.25 4.06 1.04 5.8L12 16.9l-5.17 2.76 1.04-5.8L3.62 9.8l5.83-.8z"/></svg>';
 function renderHFilters(){
   var box = document.getElementById("hfilter"); if (!box) return;
   var hn = horizonCounts();
@@ -1521,7 +1690,10 @@ function renderHFilters(){
 
 function renderFilters(){
   var data = allTags();
+  var stard = starCount();
   var html = '<button class="chip'+(filter==="전체"?" on":"")+'" data-filter="전체">전체 <span class="n">'+data.all+'</span></button>';
+  html += '<button class="chip starc" type="button" data-star="1" aria-pressed="'+(starOnly?"true":"false")+'" title="중요 표시한 메모만 모아 보기">'+STAR_SVG+'중요 <span class="n">'+stard+'</span></button>';
+  html += '<span class="fdiv" aria-hidden="true"></span>';
   data.base.forEach(function(c){
     var col = tagStyle(c.t).color;
     html += '<button class="chip'+(filter===c.t?" on":"")+'" data-filter="'+esc(c.t)+'">'
@@ -1537,6 +1709,7 @@ function renderFilters(){
 function filteredItems(){
   var q = query.trim().toLowerCase();
   return state.items.filter(function(it){
+    if (starOnly && !starOf(it)) return false;
     if (hfilter !== "전체" && horizonOf(it) !== hfilter) return false;
     if (filter !== "전체" && (it.tags||[]).indexOf(filter) === -1) return false;
     if (q){
@@ -1579,15 +1752,23 @@ function render(){
   });
 
   if (!list.length){
-    var isFiltered = filter !== "전체" || query.trim() || hfilter !== "전체";
+    var isFiltered = filter !== "전체" || query.trim() || hfilter !== "전체" || starOnly;
+    var why = query.trim()
+      ? "‘"+esc(query.trim())+"’로 찾은 메모가 없어요."
+      : (starOnly && filter === "전체" && hfilter === "전체")
+        ? "⭐ 표시한 메모가 아직 없어요. 메모 오른쪽 ☆를 누르면 여기 모여요."
+        : (starOnly && hfilter !== "전체")
+          ? "‘"+esc(H_MAP[hfilter].label)+"’ 시점에 ⭐ 표시한 메모가 아직 없어요."
+          : (filter === "전체" && hfilter !== "전체")
+            ? "‘"+esc(H_MAP[hfilter].label)+"’ 시점으로 둔 메모가 아직 없어요."
+            : (starOnly
+                ? "‘"+esc(filter)+"’ 꼬리표에 ⭐ 표시한 메모가 아직 없어요."
+                : "‘"+esc(filter)+"’ 꼬리표가 붙은 메모가 아직 없어요.");
     html = '<div class="empty">'
-      + '<div class="big">'+(isFiltered?"🔍":"🗒️")+'</div>'
+      + '<div class="big">'+(starOnly ? "⭐" : (isFiltered?"🔍":"🗒️"))+'</div>'
       + '<h3>'+(isFiltered ? "여긴 아직 비어 있어요" : "여기가 오늘의 인박스예요")+'</h3>'
       + '<p>'+(isFiltered
-          ? (query.trim() ? "‘"+esc(query.trim())+"’로 찾은 메모가 없어요."
-             : (filter === "전체" && hfilter !== "전체")
-               ? "‘"+esc(H_MAP[hfilter].label)+"’ 시점으로 둔 메모가 아직 없어요."
-               : "‘"+esc(filter)+"’ 꼬리표가 붙은 메모가 아직 없어요.")
+          ? why
           : "카톡에 나에게 보내듯 아무거나 한 줄 던져보세요.<br>알아서 꼬리표를 붙여 정리해 둘게요.")+'</p>'
       + (isFiltered ? '' : '<div class="samples">'
           + '<button class="sample" data-sample="릴스 후킹 첫 문장 다시 써보기">릴스 후킹 첫 문장 다시 써보기</button>'
@@ -1618,6 +1799,176 @@ function renderStats(){
 /* ══════════════════════════════════════════════════════════════
    4. 동작
    ══════════════════════════════════════════════════════════════ */
+
+/* ⭐ 중요(별) — 카드의 별·입력창·고치기 시트에서 같은 함수를 쓴다 */
+function setStar(it, on){
+  if (!it) return;
+  if (on){ it.star = true; it.starSetAt = Date.now(); }
+  else { delete it.star; delete it.starSetAt; }
+  touch(it);
+}
+function toggleStar(id){
+  var it = findItem(id); if (!it) return;
+  var on = !starOf(it);
+  setStar(it, on);
+  saveLocal(); render(); maybeSync();
+  if (editingId === id) renderEditStar();
+  toast(on ? "⭐ 중요 메모로 표시했어요" : "중요 표시를 풀었어요");
+}
+function paintDraftStar(){
+  var b = document.getElementById("draftStar"); if (!b) return;
+  b.setAttribute("aria-pressed", draftStar ? "true" : "false");
+  b.classList.toggle("on", draftStar);
+}
+function toggleDraftStar(){
+  draftStar = !draftStar;
+  paintDraftStar();
+  toast(draftStar ? "⭐ 중요로 담을게요" : "중요 표시를 뺐어요");
+}
+function renderEditStar(){
+  var box = document.getElementById("editStar"); if (!box) return;
+  var it = findItem(editingId);
+  var on = starOf(it);
+  box.innerHTML = '<button type="button" class="tagbtn starbtn'+(on?" on":"")+'" data-star="1" aria-pressed="'+(on?"true":"false")+'" title="'+(on?"중요 표시 해제":"중요 메모로 표시")+'">'
+    + STAR_SVG + (on ? "중요 메모" : "중요 메모로 표시") + '</button>';
+}
+
+/* ══════════════════════════════════════════════════════════════
+   4-0. 저장할 때 "이어서 합칠까요?" — 적는 중에는 절대 묻지 않는다.
+   같은 꼬리표(직접 만든 모음 꼬리표·내용이 비슷한 메모)가 살아 있으면
+   저장 버튼을 누른 순간에만 확인 시트를 띄운다.
+   ══════════════════════════════════════════════════════════════ */
+var MERGE_STOP = { "그리고":1,"그래서":1,"그냥":1,"진짜":1,"너무":1,"완전":1,"좀":1,"더":1,"수":1,"것":1,"거":1,"게":1,
+  "오늘":1,"내일":1,"메모":1,"하기":1,"하자":1,"하는":1,"해야":1,"해줘":1,"줘":1,"나":1,"내":1,"너":1,"우리":1,"그":1,"이":1,"저":1};
+var pendingMerge = null;   // 확인 시트가 열려 있는 동안의 { id, text, pics, star, horizon }
+
+/* 본문을 낱말로 — 두 글자 이상, 꼬리표(#...)와 짜임소리 말은 뺀다 */
+function memoWords(text){
+  var t = String(text || "").toLowerCase().replace(/#[^\s#]+/g, " ");
+  var set = {}, n = 0;
+  t.split(/[^0-9a-z가-힣]+/).forEach(function(w){
+    if (w.length < 2 || MERGE_STOP[w] || set[w]) return;
+    set[w] = 1; n++;
+  });
+  return { set:set, n:n };
+}
+function mergeScore(newText, oldText){
+  var A = memoWords(newText), B = memoWords(oldText), common = 0;
+  for (var w in A.set) if (B.set[w]) common++;
+  var cover = (A.n && B.n) ? common / Math.min(A.n, B.n) : 0;
+  return { common:common, cover:cover };
+}
+
+/* 합칠 만한 메모를 고른다 — 완료하지 않은 메모만. 없으면 null */
+function mergeTarget(text, tags){
+  tags = tags || [];
+  if (!tags.length || !String(text||"").trim()) return null;
+  var best = null, count = 0;
+  state.items.forEach(function(it){
+    if (!it || it.done) return;
+    var shared = (it.tags||[]).filter(function(t){ return tags.indexOf(t) !== -1; });
+    if (!shared.length) return;
+    var sc = mergeScore(text, it.text);
+    var custom = shared.some(isCustomTag);       // 직접 만든 모음 꼬리표는 그것만으로도 같은 묶음
+    if (!(custom || sc.common >= 2 || sc.cover >= 0.5)) return;
+    count++;
+    var rank = (custom ? 1.5 : 0) + sc.common + (it.pinned ? 0.75 : 0);
+    if (!best || rank > best.rank || (rank === best.rank && (it.created||0) > (best.item.created||0)))
+      best = { item: it, tag: shared[0], shared: shared, common: sc.common, cover: sc.cover, rank: rank };
+  });
+  if (best) best.count = count;
+  return best;
+}
+
+/* 저장 버튼·Enter가 부르는 곳 — 여기서만 확인 시트를 띄운다 */
+function submitMemo(raw){
+  var text = String(raw || "").trim();
+  var pics = draftImages.slice();
+  if (!text && !pics.length) return;
+  var target = mergeTarget(text, computeTags(text));
+  if (target){ openMerge(target, text, pics); return; }
+  addMemo(text);
+}
+
+function openMerge(target, text, pics){
+  var it = target.item;
+  pendingMerge = { id: it.id, text: text, pics: pics.slice(), star: draftStar, horizon: draftHorizon };
+  var sub = document.getElementById("mergeSub");
+  if (sub){
+    sub.innerHTML = "이미 " + tagChipsOf(target.shared) + " 메모가 있어요."
+      + (target.count > 1 ? " 비슷한 메모 " + target.count + "개 중 가장 비슷한 메모예요." : "")
+      + " 지금 쓴 내용을 이 메모에 이어서 합칠까요?";
+  }
+  var when = document.getElementById("mergeWhen");
+  if (when) when.textContent = fullWhen(it.created) + (it.pinned ? " · 📌 고정" : "") + (starOf(it) ? " · ⭐" : "");
+  var oldTxt = document.getElementById("mergeOldText");
+  if (oldTxt) oldTxt.textContent = displayText(it) || "(사진만 있는 메모)";
+  var oldTags = document.getElementById("mergeOldTags");
+  if (oldTags) oldTags.innerHTML = tagChips(it);
+  var newTxt = document.getElementById("mergeNewText");
+  if (newTxt) newTxt.textContent = text ? displayText({ text:text, tags:computeTags(text) })
+    : (pics.length ? "사진 " + pics.length + "장" : "");
+  hideToast();                      // 방금 저장 토스트가 미리보기를 가리지 않게
+  openSheet(document.getElementById("mergeSheet"));
+  if (window.innerWidth >= 720)     // 넓은 화면(키보드)에서만 버튼에 포커스를 준다
+    setTimeout(function(){ var b = document.getElementById("mergeOkBtn"); if (b) b.focus(); }, 230);
+}
+
+/* 기존 메모에 이어 붙이기 — 본문·꼬리표·사진(4장까지)·별 표시를 잃지 않고 합친다 */
+function mergeIntoExisting(){
+  var p = pendingMerge;
+  if (!p){ closeSheets(); return; }
+  var it = findItem(p.id);
+  pendingMerge = null;
+  if (!it){                       // 그 사이 지워졌으면 새 메모로 저장
+    closeSheets(); addMemo(p.text); return;
+  }
+  var addText = p.text || "";
+  if (addText){
+    var base = String(it.text || "").replace(/\s+$/, "");
+    it.text = base ? base + "\n" + addText : addText;
+  }
+  it.tags = Array.isArray(it.tags) ? it.tags : [];
+  (addText ? computeTags(addText) : []).forEach(function(t){ if (it.tags.indexOf(t) === -1) it.tags.push(t); });
+  it.tags.sort(function(a,b){
+    var oa = CAT_MAP[a] ? CAT_MAP[a].order : 99, ob = CAT_MAP[b] ? CAT_MAP[b].order : 99;
+    return oa - ob;
+  });
+  var added = 0, dropped = 0;
+  if (p.pics && p.pics.length){
+    var imgs = imagesOf(it).slice();
+    p.pics.forEach(function(src){ if (imgs.length < MAX_IMAGES){ imgs.push(src); added++; } else dropped++; });
+    if (imgs.length) it.images = imgs;
+  }
+  if (p.star && !starOf(it)){ it.star = true; it.starSetAt = Date.now(); }
+  if (p.horizon && !horizonOf(it)){ it.horizon = p.horizon; it.horizonSetAt = Date.now(); }
+  touch(it);
+  freshId = it.id;
+  saveLocal(); render(); maybeSync();
+  closeSheets();
+  clearDraft();
+  toast("기존 메모에 이어 붙였어요" + (added ? " · 사진 " + added + "장" : "")
+    + (dropped ? " · 사진은 " + MAX_IMAGES + "장까지라 " + dropped + "장은 담지 못했어요" : ""));
+}
+
+/* 새 메모로 저장 — 확인 시트만 닫고 입력창 내용은 그대로 담는다 */
+function saveMergedAsNew(){
+  var p = pendingMerge;
+  pendingMerge = null;
+  closeSheets();
+  if (p) addMemo(p.text);
+}
+
+/* 입력창을 비운다 — 저장·이어 붙이기가 끝났을 때만. 닫기·취소에는 부르지 않는다 */
+function clearDraft(){
+  var input = document.getElementById("input");
+  if (!input) return;
+  input.value = "";
+  draftImages = []; renderDraftImgs();
+  draftStar = false; paintDraftStar();
+  autoGrow(input); updateHint(); setSendState();
+}
+
 function addMemo(raw){
   var text = String(raw || "").trim();
   var pics = draftImages.slice();
@@ -1626,6 +1977,7 @@ function addMemo(raw){
   var it = { id:uid(), text:text, tags:computeTags(text), created:now, upd:now, done:false, pinned:false };
   if (pics.length) it.images = pics;          // optional 필드 — 예전 메모는 그대로
   if (draftHorizon){ it.horizon = draftHorizon; it.horizonSetAt = now; }   // 시점은 고른 메모에만 붙는다
+  if (draftStar){ it.star = true; it.starSetAt = now; }                    // 별도 고른 메모에만
   state.items.unshift(it);
   state.updatedAt = now;
   freshId = it.id;
@@ -1634,11 +1986,8 @@ function addMemo(raw){
   var bits = [];
   if (pics.length) bits.push("사진 " + pics.length + "장");
   if (text) bits.push(it.tags.length ? it.tags.map(function(t){return "#"+t;}).join(" ") : "분류 없음");
-  toast("담았어요 · " + bits.join(" · ") + (hz ? " · " + hz.label + " 볼 메모" : ""));
-  var input = document.getElementById("input");
-  input.value = "";
-  draftImages = []; renderDraftImgs();
-  autoGrow(input); updateHint(); setSendState();
+  toast("담았어요 · " + bits.join(" · ") + (hz ? " · " + hz.label + " 볼 메모" : "") + (starOf(it) ? " · ⭐ 중요" : ""));
+  clearDraft();
 }
 
 function findItem(id){ for (var i=0;i<state.items.length;i++) if (state.items[i].id === id) return state.items[i]; return null; }
@@ -1707,14 +2056,121 @@ function renderEditHorizon(){
   html += '<button type="button" class="tagbtn'+(cur?"":" on")+'" data-h="" aria-pressed="'+(cur?"false":"true")+'" style="color:var(--sub)">시점 없음<span class="keytip">'+esc(scHint("h0"))+'</span></button>';
   box.innerHTML = html;
 }
-function deleteItem(id){
+function deleteItem(id, undoable){
   var it = findItem(id); if (!it) return;
-  state.deleted[id] = Date.now();
+  var at = Date.now();
+  state.deleted[id] = at;
   state.items = state.items.filter(function(i){ return i.id !== id; });
-  state.updatedAt = Date.now();
+  state.updatedAt = at;
   saveLocal(); render(); maybeSync();
   closeSheets();
-  toast("삭제했어요");
+  if (undoable){
+    lastDeleted = { item: it, at: at };
+    clearTimeout(undoTimer);
+    undoTimer = setTimeout(function(){ lastDeleted = null; }, 6000);
+    toastAction("삭제했어요", "되돌리기", undoDelete);
+  } else {
+    lastDeleted = null;
+    toast("삭제했어요");
+  }
+}
+function undoDelete(){
+  var d = lastDeleted; if (!d) return;
+  lastDeleted = null;
+  clearTimeout(undoTimer);
+  delete state.deleted[d.item.id];           // 삭제 기록을 지우고
+  d.item.upd = Date.now();                    // 새 시각으로 되살려 다른 기기와도 합쳐진다
+  state.items.push(d.item);
+  state.updatedAt = d.item.upd;
+  freshId = d.item.id;
+  saveLocal(); render(); maybeSync();
+  toast("되살렸어요");
+}
+
+/* 카드에서 시작한 클릭(탭)을 스와이프가 가로채지 않게 */
+function swipeBlocked(){
+  return document.getElementById("scrim").classList.contains("open")
+    || authOpen()
+    || document.getElementById("lightbox").classList.contains("open");
+}
+
+/* ══════════════════════════════════════════════════════════════
+   4-3. 카드 스와이프 — ← 왼쪽으로 밀면 삭제(되돌리기 6초) · → 오른쪽으로 밀면 ⭐ 토글
+   · 세로로 먼저 움직이면(|dy| >= |dx|) 절대 가로채지 않는다.
+   · |dx| > 14 이고 |dx| > |dy| * 1.4 일 때만 스와이프로 들어간다.
+   ══════════════════════════════════════════════════════════════ */
+var SW = { STAR:70, DEL:90, ENTER:14, RATIO:1.4, MAX:124 };
+var swState = null, swSuppressClick = false;
+
+function paintSwipe(s, tx){
+  var star = s.row.querySelector(".swact.star");
+  var del = s.row.querySelector(".swact.del");
+  if (!star || !del) return;
+  if (tx > 0){
+    del.style.opacity = "0"; del.classList.remove("on");
+    star.style.opacity = String(Math.min(1, tx / (SW.STAR * 0.7)).toFixed(2));
+    star.classList.toggle("on", tx >= SW.STAR);
+  } else if (tx < 0){
+    star.style.opacity = "0"; star.classList.remove("on");
+    del.style.opacity = String(Math.min(1, -tx / (SW.DEL * 0.7)).toFixed(2));
+    del.classList.toggle("on", -tx >= SW.DEL);
+  } else {
+    star.style.opacity = "0"; del.style.opacity = "0";
+    star.classList.remove("on"); del.classList.remove("on");
+  }
+}
+function resetSwipe(s){
+  if (!s) return;
+  s.art.style.transition = "transform .2s cubic-bezier(.22,.9,.28,1)";
+  s.art.style.transform = "translateX(0)";
+  paintSwipe(s, 0);
+  s.row.classList.remove("dragging");
+  var art = s.art;
+  setTimeout(function(){ art.style.transition = ""; art.style.transform = ""; }, 220);
+}
+function finishSwipe(s){
+  var dx = s.dx;
+  swSuppressClick = true;                        // 손을 띄운 뒤의 click으로 고치기 시트가 열리지 않게
+  setTimeout(function(){ swSuppressClick = false; }, 400);
+  resetSwipe(s);
+  if (dx <= -SW.DEL){ deleteItem(s.id, true); return; }   // 왼쪽으로 크게 → 삭제(되돌리기 토스트)
+  if (dx >= SW.STAR){ toggleStar(s.id); return; }         // 오른쪽으로 크게 → ⭐ 토글
+}
+function bindSwipe(){
+  var feed = document.getElementById("feed");
+  if (!feed) return;
+  feed.addEventListener("pointerdown", function(e){
+    if (e.pointerType === "mouse") return;       // 마우스는 기존 버튼·⋯ 사용
+    if (swipeBlocked()) return;
+    var art = e.target.closest(".item"); if (!art) return;
+    if (e.target.closest("[data-act]")) return;  // 별·완료·⋯·사진 버튼은 그대로
+    swState = { art: art, row: art.parentElement, id: art.dataset.id,
+                x0: e.clientX, y0: e.clientY, dx: 0, dy: 0, active: false };
+  });
+  feed.addEventListener("pointermove", function(e){
+    var s = swState; if (!s) return;
+    var dx = e.clientX - s.x0, dy = e.clientY - s.y0;
+    if (!s.active){
+      if (Math.abs(dx) < SW.ENTER) return;
+      if (Math.abs(dx) <= Math.abs(dy) * SW.RATIO){ swState = null; return; }   // 세로 스크롤 — 그냥 넘긴다
+      s.active = true;
+      s.row.classList.add("dragging");
+      s.art.style.transition = "none";
+    }
+    s.dx = dx; s.dy = dy;
+    var tx = Math.max(-SW.MAX, Math.min(SW.MAX, dx));
+    s.art.style.transform = "translateX(" + tx + "px)";
+    paintSwipe(s, tx);
+  });
+  feed.addEventListener("pointerup", function(){
+    var s = swState; swState = null;
+    if (!s || !s.active) return;
+    finishSwipe(s);
+  });
+  feed.addEventListener("pointercancel", function(){
+    var s = swState; swState = null;
+    if (s && s.active) resetSwipe(s);
+  });
 }
 function copyText(text){
   if (navigator.clipboard && navigator.clipboard.writeText){
@@ -1738,18 +2194,53 @@ function copyText(text){
 }
 
 /* ── 시트 ── */
+/* 오버레이가 열려 있는 동안 뒤 페이지는 전혀 움직이지 않는다.
+   iOS 사파리는 body overflow:hidden 만으로는 배경이 고무줄처럼 밀리므로,
+   body를 position:fixed로 고정(top:-scrollY)했다가 닫을 때 원래 위치로 돌려 놓는다. */
+var pageScrollLock = false, pageScrollY = 0;
+function lockPageScroll(){
+  if (pageScrollLock) return;
+  pageScrollLock = true;
+  pageScrollY = window.scrollY || window.pageYOffset || 0;
+  var b = document.body;
+  b.style.position = "fixed";
+  b.style.top = (-pageScrollY) + "px";
+  b.style.left = "0";
+  b.style.right = "0";
+  b.style.width = "100%";
+  b.style.overflow = "hidden";
+  document.documentElement.style.overflow = "hidden";
+}
+function unlockPageScroll(){
+  if (!pageScrollLock) return;
+  pageScrollLock = false;
+  var b = document.body;
+  b.style.position = ""; b.style.top = ""; b.style.left = ""; b.style.right = "";
+  b.style.width = ""; b.style.overflow = "";
+  document.documentElement.style.overflow = "";
+  window.scrollTo(0, pageScrollY);
+}
+/* 지금 열려 있는 오버레이(시트·로그인·사진 크게 보기)가 있으면 잠그고, 없으면 풀어 준다 */
+function syncPageScrollLock(){
+  var open = document.getElementById("scrim").classList.contains("open")
+    || authOpen()
+    || document.getElementById("lightbox").classList.contains("open");
+  if (open) lockPageScroll(); else unlockPageScroll();
+}
+
 function openSheet(el){
   document.getElementById("scrim").classList.add("open");
   el.classList.add("open");
   document.body.classList.add("sheet-open");
-  document.body.style.overflow = "hidden";
+  syncPageScrollLock();
 }
 function closeSheets(){
   document.getElementById("scrim").classList.remove("open");
-  ["editSheet","helpSheet","copySheet","tagsSheet","keysSheet"].forEach(function(id){ document.getElementById(id).classList.remove("open"); });
+  ["editSheet","helpSheet","copySheet","tagsSheet","keysSheet","mergeSheet"].forEach(function(id){ document.getElementById(id).classList.remove("open"); });
   scCapture = null;
+  pendingMerge = null;               // 닫으면 확인만 취소 — 입력창 내용은 그대로 둔다
   document.body.classList.remove("sheet-open");
-  document.body.style.overflow = "";
+  syncPageScrollLock();
   editingId = null; pendingDelete = 0;
   fileTarget = "draft";
   tagEditKey = null; pendingTagDelete = null;
@@ -1766,6 +2257,7 @@ function openEdit(id){
   renderEditImgs();
   renderEditTags();
   renderEditHorizon();
+  renderEditStar();
   syncSheetPin();
   var del = document.getElementById("delBtn");
   del.classList.remove("confirm"); del.innerHTML = "🗑 삭제";
@@ -2178,6 +2670,7 @@ function openLightbox(list, i){
   paintLightbox();
   document.getElementById("lightbox").classList.add("open");
   document.body.classList.add("lb-open");
+  syncPageScrollLock();
 }
 function paintLightbox(){
   if (!lbImages.length){ closeLightbox(); return; }
@@ -2201,6 +2694,7 @@ function closeLightbox(){
   var img = document.getElementById("lbImg");
   if (img) img.removeAttribute("src");
   lbImages = [];
+  syncPageScrollLock();
 }
 function imgsHTML(imgs){
   if (!imgs || !imgs.length) return "";
@@ -2539,12 +3033,13 @@ function humanizeAuthError(m){
   return m || "잠시 후 다시 시도해 주세요.";
 }
 function openAuth(mode){
-  if (authUser){ document.getElementById("authModal").classList.add("open"); return; }
+  if (authUser){ document.getElementById("authModal").classList.add("open"); syncPageScrollLock(); return; }
   setAuthMode(mode || "login");
   document.getElementById("authModal").classList.add("open");
+  syncPageScrollLock();
   setTimeout(function(){ var e = document.getElementById("authEmail"); if (e) e.focus(); }, 200);
 }
-function closeAuth(){ document.getElementById("authModal").classList.remove("open"); }
+function closeAuth(){ document.getElementById("authModal").classList.remove("open"); syncPageScrollLock(); }
 
 /* 카카오 OAuth — 로그인 화면으로 넘어갔다가 돌아온다 */
 var KAKAO_REDIRECT = "https://achiever2520.github.io/memo-inbox/";
@@ -2589,9 +3084,33 @@ function handleOAuthReturn(){
 }
 
 /* ── 토스트 ── */
-var toastTimer;
+var toastTimer, undoTimer, lastDeleted = null;
+function hideToast(){
+  var el = document.getElementById("toast");
+  if (!el) return;
+  clearTimeout(toastTimer);
+  el.classList.remove("show", "act");
+}
+/* 되돌리기 같은 버튼이 달린 토스트 */
+function toastAction(t, label, fn){
+  var el = document.getElementById("toast");
+  if (!el) return;
+  el.className = "toast show act";
+  el.innerHTML = "<span>" + esc(t) + "</span>";
+  var b = document.createElement("button");
+  b.type = "button"; b.id = "toastAct"; b.textContent = label;
+  b.addEventListener("click", function(){
+    clearTimeout(toastTimer);
+    el.classList.remove("show", "act");
+    fn();
+  });
+  el.appendChild(b);
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function(){ el.classList.remove("show", "act"); }, 6000);
+}
 function toast(t){
   var el = document.getElementById("toast");
+  el.classList.remove("act");
   el.textContent = t;
   el.classList.add("show");
   clearTimeout(toastTimer);
@@ -2609,15 +3128,25 @@ function bind(){
 
   document.getElementById("composerForm").addEventListener("submit", function(e){
     e.preventDefault();
-    addMemo(inputEl.value);
+    submitMemo(inputEl.value);
   });
   inputEl.addEventListener("input", function(){ autoGrow(inputEl); setSendState(); updateHint(); });
   inputEl.addEventListener("keydown", function(e){
     if (e.key === "Enter" && !e.shiftKey && !e.isComposing){
       e.preventDefault();
-      if (inputEl.value.trim() || draftImages.length) addMemo(inputEl.value);
+      if (inputEl.value.trim() || draftImages.length) submitMemo(inputEl.value);
     }
   });
+
+  // ⭐ 중요 토글 (입력창 · 고치기 시트 · 카드)
+  document.getElementById("draftStar").addEventListener("click", toggleDraftStar);
+  document.getElementById("editStar").addEventListener("click", function(e){
+    var b = e.target.closest("[data-star]"); if (!b) return;
+    if (editingId) toggleStar(editingId);
+  });
+  // 이어 붙이기 확인
+  document.getElementById("mergeOkBtn").addEventListener("click", mergeIntoExisting);
+  document.getElementById("mergeNewBtn").addEventListener("click", saveMergedAsNew);
 
   // 사진 — 붙여넣기·첨부 버튼·드래그앤드롭
   document.getElementById("attachBtn").addEventListener("click", function(){ pickImages("draft"); });
@@ -2670,6 +3199,7 @@ function bind(){
   // 꼬리표 필터
   document.getElementById("filters").addEventListener("click", function(e){
     var b = e.target.closest(".chip"); if (!b) return;
+    if (b.dataset.star){ starOnly = !starOnly; render(); return; }
     if (b.dataset.manage){ openTags(); return; }
     filter = b.dataset.filter;
     render();
@@ -2683,6 +3213,7 @@ function bind(){
 
   // 목록
   document.getElementById("feed").addEventListener("click", function(e){
+    if (swSuppressClick){ swSuppressClick = false; return; }   // 방금 스와이프한 손짓은 탭이 아니다
     var sample = e.target.closest(".sample");
     if (sample){
       inputEl.value = sample.dataset.sample;
@@ -2693,6 +3224,7 @@ function bind(){
     var id = art.dataset.id;
     var actBtn = e.target.closest("[data-act]");
     if (actBtn && actBtn.dataset.act === "done"){ toggleDone(id); return; }
+    if (actBtn && actBtn.dataset.act === "star"){ toggleStar(id); return; }
     if (actBtn && actBtn.dataset.act === "horizon"){ cycleHorizon(id); return; }
     if (actBtn && actBtn.dataset.act === "img"){
       var pic = findItem(id);
@@ -2862,6 +3394,9 @@ function bind(){
     }
   });
 
+  // 카드 스와이프 (← 삭제 · → ⭐)
+  bindSwipe();
+
   // 다른 기기에서 바뀐 내용 다시 불러오기
   var pillEl = document.getElementById("syncPill");
   if (pillEl) pillEl.addEventListener("click", function(){ manualSync(); });
@@ -2876,6 +3411,23 @@ function bind(){
     if (window.scrollX !== 0) window.scrollTo(0, window.scrollY);
   }, { passive:true });
 
+  // 앱 안에서는 확대하지 않는다 — 두 손가락 확대(iOS gesture)와 두 번 탭 확대
+  ["gesturestart","gesturechange","gestureend"].forEach(function(ev){
+    document.addEventListener(ev, function(e){ e.preventDefault(); }, { passive:false });
+  });
+  document.addEventListener("touchstart", function(e){
+    if (e.touches && e.touches.length > 1) e.preventDefault();   // 두 손가락이 동시에 닿으면 확대 시작 자체를 막는다
+  }, { passive:false });
+  document.addEventListener("touchmove", function(e){
+    if (e.touches && e.touches.length > 1) e.preventDefault();   // 핀치 줌 차단 (스크롤은 그대로)
+  }, { passive:false });
+  document.addEventListener("dblclick", function(e){ e.preventDefault(); });
+
+  // 어두운 배경(스크림)을 끌어도 뒤 페이지가 고무줄처럼 밀리지 않게 — 배경에서 시작한 움직임만 막는다
+  document.getElementById("scrim").addEventListener("touchmove", function(e){ e.preventDefault(); }, { passive:false });
+  var authScrim = document.querySelector("#authModal .scrim");
+  if (authScrim) authScrim.addEventListener("touchmove", function(e){ e.preventDefault(); }, { passive:false });
+
   // 규칙 목록
   renderRuleList();
 }
@@ -2889,6 +3441,7 @@ render();
 setSendState();
 updateHint();
 syncSheetPin();
+paintDraftStar();
 bootSupabase();
 handleOAuthReturn();
 if (window.innerWidth > 760) setTimeout(function(){ inputEl.focus(); }, 120);
