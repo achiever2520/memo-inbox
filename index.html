@@ -678,6 +678,18 @@ body.tags-open .toast.show{transform:translate(-50%,0)}
 .chip.starc[aria-pressed="true"] svg{fill:currentColor}
 .chip.starc[aria-pressed="true"] .n{color:var(--star-ink)}
 
+/* 꼬리표 필터 줄의 ✓ 완료됨 모아보기 — 끝낸 메모를 모아 두고 체크를 다시 풀 수 있는 곳 */
+.chip.donec{gap:5px}
+.chip.donec .tick{font-size:12.5px;font-weight:900;line-height:1}
+.chip.donec[aria-pressed="true"]{
+  background:color-mix(in srgb, var(--accent) 13%, var(--surface));color:var(--accent-ink);
+  border-color:color-mix(in srgb, var(--accent) 36%, transparent);box-shadow:none;
+}
+.chip.donec[aria-pressed="true"] .n{color:var(--accent-ink)}
+/* 끝낸 메모만 보는 중에는 취소선을 남기고 흐림만 줄여 읽기 쉽게 */
+.feed.doneview .item.done{opacity:.86}
+.feed.doneview .item.done .check{border-color:var(--accent)}
+
 /* 입력창의 ⭐ 중요 토글 */
 .sbtn{
   flex:none;display:inline-flex;align-items:center;gap:4px;height:27px;padding:0 9px;border-radius:999px;
@@ -1302,6 +1314,7 @@ var draftHorizon = null;    // 입력창에서 고른 시점
 
 /* ⭐ 중요(별) 표시 — 메모에 optional 필드 star:true 만 더한다. 예전 메모는 필드가 없고 '별 없음'으로 동작. */
 var starOnly = false;       // 목록에서 ⭐ 중요 메모만 보기
+var doneOnly = false;       // 목록에서 ✓ 끝낸 메모만 보기(체크를 다시 풀어 되살리는 곳)
 var draftStar = false;      // 입력창에서 새 메모에 별을 달지
 function starOf(it){ return !!(it && it.star === true); }
 
@@ -1815,8 +1828,9 @@ function itemHTML(it){
   var hasHall = !!tk && (it.tags||[]).indexOf(tk) !== -1;
   var hz = horizonRule(it);
   // 시점을 고른 메모는 꼬리표와 상관없이 카드에서 바로 끝낼 수 있게
-  var check = (hasHall || hz)
-    ? '<button class="check" data-act="done" aria-label="완료 체크" aria-pressed="'+isDone+'">'+URGENT_SVG+'</button>'
+  // 이미 끝낸 메모는 언제든 다시 눌러 되살릴 수 있게 항상 동그라미를 보여 준다
+  var check = (hasHall || hz || isDone)
+    ? '<button class="check" data-act="done" aria-label="'+(isDone?"완료 취소 — 다시 할 일로":"완료 체크")+'" aria-pressed="'+isDone+'" title="'+(isDone?"완료 취소 — 다시 할 일로":"완료 체크")+'">'+URGENT_SVG+'</button>'
     : "";
   var hb = hz
     ? '<button type="button" class="tag hbadge" data-act="horizon" data-h="'+hz.key+'" title="'+hz.title+' · 눌러서 시점 바꾸기" aria-label="'+hz.title+', 눌러서 시점 바꾸기">'+HZ_CLOCK_SVG+esc(hz.label)+'</button>'
@@ -1845,6 +1859,11 @@ function itemHTML(it){
 function starCount(){
   var n = 0;
   state.items.forEach(function(it){ if (starOf(it)) n++; });
+  return n;
+}
+function doneCount(){
+  var n = 0;
+  state.items.forEach(function(it){ if (it.done) n++; });
   return n;
 }
 
@@ -1911,6 +1930,8 @@ function renderFilters(){
   var stard = starCount();
   var html = '<button class="chip'+(filter==="전체"?" on":"")+'" data-filter="전체">전체 <span class="n">'+data.all+'</span></button>';
   html += '<button class="chip starc" type="button" data-star="1" aria-pressed="'+(starOnly?"true":"false")+'" title="중요 표시한 메모만 모아 보기">'+STAR_SVG+'중요 <span class="n">'+stard+'</span></button>';
+  var doned = doneCount();
+  html += '<button class="chip donec" type="button" data-done="1" aria-pressed="'+(doneOnly?"true":"false")+'" title="끝낸 메모만 모아 보기 · 카드 왼쪽 ✓를 다시 누르면 되살아나요"><span class="tick" aria-hidden="true">✓</span>완료됨 <span class="n">'+doned+'</span></button>';
   html += '<span class="fdiv" aria-hidden="true"></span>';
   data.base.forEach(function(c){
     var col = tagStyle(c.t).color;
@@ -1927,6 +1948,7 @@ function renderFilters(){
 function filteredItems(){
   var q = query.trim().toLowerCase();
   return state.items.filter(function(it){
+    if (doneOnly && !it.done) return false;
     if (starOnly && !starOf(it)) return false;
     if (hfilter !== "전체" && horizonOf(it) !== hfilter) return false;
     if (filter !== "전체" && (it.tags||[]).indexOf(filter) === -1) return false;
@@ -1971,20 +1993,27 @@ function render(){
   });
 
   if (!list.length){
-    var isFiltered = filter !== "전체" || query.trim() || hfilter !== "전체" || starOnly;
-    var why = query.trim()
-      ? "‘"+esc(query.trim())+"’로 찾은 메모가 없어요."
-      : (starOnly && filter === "전체" && hfilter === "전체")
-        ? "⭐ 표시한 메모가 아직 없어요. 메모 오른쪽 ☆를 누르면 여기 모여요."
-        : (starOnly && hfilter !== "전체")
-          ? "‘"+esc(H_MAP[hfilter].label)+"’ 시점에 ⭐ 표시한 메모가 아직 없어요."
-          : (filter === "전체" && hfilter !== "전체")
-            ? "‘"+esc(H_MAP[hfilter].label)+"’ 시점으로 둔 메모가 아직 없어요."
-            : (starOnly
-                ? "‘"+esc(filter)+"’ 꼬리표에 ⭐ 표시한 메모가 아직 없어요."
-                : "‘"+esc(filter)+"’ 꼬리표가 붙은 메모가 아직 없어요.");
+    var isFiltered = filter !== "전체" || query.trim() || hfilter !== "전체" || starOnly || doneOnly;
+    var why;
+    if (query.trim()){
+      why = "‘"+esc(query.trim())+"’로 찾은 메모가 없어요.";
+    } else if (doneOnly){
+      why = (filter === "전체" && hfilter === "전체" && !starOnly)
+        ? "끝낸 메모가 아직 없어요. 카드 왼쪽 ✓를 누르면 여기 모여요."
+        : "이 조건에 맞는 끝낸 메모가 아직 없어요.";
+    } else if (starOnly && filter === "전체" && hfilter === "전체"){
+      why = "⭐ 표시한 메모가 아직 없어요. 메모 오른쪽 ☆를 누르면 여기 모여요.";
+    } else if (starOnly && hfilter !== "전체"){
+      why = "‘"+esc(H_MAP[hfilter].label)+"’ 시점에 ⭐ 표시한 메모가 아직 없어요.";
+    } else if (filter === "전체" && hfilter !== "전체"){
+      why = "‘"+esc(H_MAP[hfilter].label)+"’ 시점으로 둔 메모가 아직 없어요.";
+    } else if (starOnly){
+      why = "‘"+esc(filter)+"’ 꼬리표에 ⭐ 표시한 메모가 아직 없어요.";
+    } else {
+      why = "‘"+esc(filter)+"’ 꼬리표가 붙은 메모가 아직 없어요.";
+    }
     html = '<div class="empty">'
-      + '<div class="big">'+(starOnly ? "⭐" : (isFiltered?"🔍":"🗒️"))+'</div>'
+      + '<div class="big">'+(doneOnly ? "✓" : (starOnly ? "⭐" : (isFiltered?"🔍":"🗒️")))+'</div>'
       + '<h3>'+(isFiltered ? "여긴 아직 비어 있어요" : "여기가 오늘의 인박스예요")+'</h3>'
       + '<p>'+(isFiltered
           ? why
@@ -1997,6 +2026,7 @@ function render(){
       + '</div>';
   }
   feed.innerHTML = html;
+  feed.classList.toggle("doneview", doneOnly);   // 끝낸 모아보기에서는 흐린 정도를 줄여 읽기 쉽게
   freshId = null;
   renderStats();
 }
@@ -2587,7 +2617,21 @@ function toggleDone(id){
   var it = findItem(id); if (!it) return;
   it.done = !it.done; touch(it);
   saveLocal(); render(); maybeSync();
-  if (it.done) toast("✓ 하나 끝냈어요");
+  if (it.done){
+    // 실수로 눌렀을 때 바로 되돌릴 수 있게 — 4.5초 동안 [되돌리기]
+    toastAction("✓ 끝냈어요", "되돌리기", function(){ undoDone(id); }, 4500);
+  } else {
+    toast("✓ 다시 할 일로 돌려놨어요");
+  }
+}
+/* 끝낸 메모를 원래 상태로 되돌린다(완료 토스트의 [되돌리기]·완료 모아보기의 체크 풀기) */
+function undoDone(id){
+  var it = findItem(id);
+  if (!it || !it.done) return false;
+  it.done = false; touch(it);
+  saveLocal(); render(); maybeSync();
+  toast("✓ 되돌렸어요 — 다시 할 일");
+  return true;
 }
 function togglePin(id){
   var it = findItem(id); if (!it) return;
@@ -3683,8 +3727,8 @@ function hideToast(){
   clearTimeout(toastTimer);
   el.classList.remove("show", "act");
 }
-/* 되돌리기 같은 버튼이 달린 토스트 */
-function toastAction(t, label, fn){
+/* 되돌리기 같은 버튼이 달린 토스트 — ms 만큼 떠 있다(기본 6초) */
+function toastAction(t, label, fn, ms){
   var el = document.getElementById("toast");
   if (!el) return;
   el.className = "toast show act";
@@ -3698,7 +3742,7 @@ function toastAction(t, label, fn){
   });
   el.appendChild(b);
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(function(){ el.classList.remove("show", "act"); }, 6000);
+  toastTimer = setTimeout(function(){ el.classList.remove("show", "act"); }, ms || 6000);
 }
 function toast(t){
   var el = document.getElementById("toast");
@@ -3797,6 +3841,7 @@ function bind(){
   document.getElementById("filters").addEventListener("click", function(e){
     var b = e.target.closest(".chip"); if (!b) return;
     if (b.dataset.star){ starOnly = !starOnly; render(); return; }
+    if (b.dataset.done){ doneOnly = !doneOnly; render(); return; }
     if (b.dataset.manage){ openTags(); return; }
     filter = b.dataset.filter;
     render();
