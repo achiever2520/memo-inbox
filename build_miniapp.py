@@ -49,7 +49,8 @@ STORAGE = r'''/* ═════════════════════
 var PREFIX = "memo_inbox_";
 var K_ORDER = PREFIX + "order";
 var K_RULES = PREFIX + "rules";
-var state = { items:[], updatedAt:0, deleted:{}, rules:null, rulesUpdatedAt:0 };
+var K_GOALS = PREFIX + "goals";
+var state = { items:[], updatedAt:0, deleted:{}, rules:null, rulesUpdatedAt:0, goals:defaultGoals() };
 var filter = "전체", query = "";
 var freshId = null, editingId = null, pendingDelete = 0;
 
@@ -77,6 +78,9 @@ function loadLocal(){
     state.rulesUpdatedAt = 0;
   }
   useRules(state.rules);
+  // 🎯 목표·이번 주 한 문장은 메모와 다른 키에 따로 저장한다
+  var gg = safeParse(localStorage.getItem(K_GOALS), null);
+  state.goals = sanitizeGoals(gg && gg.goals ? gg.goals : null);
 }
 
 function saveLocal(){
@@ -92,6 +96,7 @@ function saveLocal(){
     });
     localStorage.setItem(K_ORDER, JSON.stringify(state.items.map(function(i){ return i.id; })));
     localStorage.setItem(K_RULES, JSON.stringify({ rules: state.rules, rulesUpdatedAt: state.rulesUpdatedAt || 0 }));
+    localStorage.setItem(K_GOALS, JSON.stringify({ goals: state.goals }));
   } catch(e){ /* 저장소가 막혀 있으면 메모리로만 동작 */ }
 }
 
@@ -138,11 +143,11 @@ def main():
 
     # ── head ──
     html = html.replace('<html lang="ko">', '<html lang="ko" data-wide>')
-    html = html.replace("<title>메모 인박스 — 생각나는 대로 던지는 곳</title>",
-                        "<title>메모 인박스</title>")
+    html = html.replace("<title>성취자 인박스 — 생각나는 대로 던지는 곳</title>",
+                        "<title>성취자 인박스</title>")
     html = html.replace('생각나는 대로 한 줄 던지면 알아서 꼬리표가 붙는 초고속 메모 인박스. 폰과 노트북이 실시간으로 이어집니다.',
                         '생각나는 대로 한 줄 던지면 알아서 꼬리표가 붙는 초고속 메모 인박스.')
-    html = html.replace('<meta property="og:title" content="메모 인박스">', "")
+    html = html.replace('<meta property="og:title" content="성취자 인박스">', "")
     html = html.replace('<meta property="og:description" content="던지면 알아서 분류되는 초고속 메모 인박스">', "")
     html = html.replace('<meta property="og:type" content="website">', "")
     for line in ['<link rel="manifest" href="manifest.json">',
@@ -151,7 +156,7 @@ def main():
                  '<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js" defer></script>',
                  '<meta name="apple-mobile-web-app-capable" content="yes">',
                  '<meta name="apple-mobile-web-app-status-bar-style" content="default">',
-                 '<meta name="apple-mobile-web-app-title" content="메모 인박스">']:
+                 '<meta name="apple-mobile-web-app-title" content="성취자 인박스">']:
         html = html.replace(line + "\n", "")
         html = html.replace(line, "")
 

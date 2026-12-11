@@ -47,7 +47,7 @@ def run(pw):
     page.goto(f"http://127.0.0.1:{PORT}/index.html", wait_until="networkidle")
     page.wait_for_timeout(300)
 
-    check("미니앱: 제목", page.title() == "메모 인박스", page.title())
+    check("미니앱: 제목", page.title() == "성취자 인박스", page.title())
     check("미니앱: <html data-wide>", page.evaluate("document.documentElement.hasAttribute('data-wide')"))
     check("미니앱: 외부 요청 없음", len(external) == 0, external[:4])
     check("미니앱: 가로 넘침 없음",

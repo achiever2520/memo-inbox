@@ -53,7 +53,7 @@ def mobile(browser):
     page.wait_for_timeout(1500)
 
     check("라이브 URL 로드", page.url.startswith(URL), page.url)
-    check("모바일: 제목 표시", page.title().startswith("메모 인박스"), page.title())
+    check("모바일: 제목 표시", page.title().startswith("성취자 인박스"), page.title())
     check("모바일: 가로 스크롤 없음",
           page.evaluate("document.documentElement.scrollWidth <= window.innerWidth + 1"),
           page.evaluate("document.documentElement.scrollWidth + '/' + window.innerWidth"))

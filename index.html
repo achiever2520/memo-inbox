@@ -3,15 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<title>메모 인박스 — 생각나는 대로 던지는 곳</title>
+<title>성취자 인박스 — 생각나는 대로 던지는 곳</title>
 <meta name="description" content="생각나는 대로 한 줄 던지면 알아서 꼬리표가 붙는 초고속 메모 인박스. 폰과 노트북이 실시간으로 이어집니다.">
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#F4F6F9" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0F1216" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="apple-mobile-web-app-title" content="메모 인박스">
-<meta property="og:title" content="메모 인박스">
+<meta name="apple-mobile-web-app-title" content="성취자 인박스">
+<meta property="og:title" content="성취자 인박스">
 <meta property="og:description" content="던지면 알아서 분류되는 초고속 메모 인박스">
 <meta property="og:type" content="website">
 <link rel="manifest" href="manifest.json">
@@ -777,6 +777,158 @@ body.tags-open .toast.show{transform:translate(-50%,0)}
   .item .check{border-color:var(--surface3)}
   .brand-mark{box-shadow:0 4px 14px rgba(76,141,255,.28)}
 }
+
+/* ═══════════════════ v10 — 필기체 브랜드 · 한 문장 · Now or Never · 목표 · 체크박스 ═══════════════════ */
+/* 성취자 인박스 워드마크 — Nanum Brush Script(OFL)에서 필요한 글자만 잘라 페이지에 심었다(외부 요청 0) */
+@font-face{
+  font-family:"InboxBrush";
+  src:url(data:font/woff;base64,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) format("woff");
+  font-weight:400;font-style:normal;font-display:swap;
+  unicode-range:U+C131,U+CDE8,U+C790,U+C778,U+BC15,U+C2A4,U+20;
+}
+.brand h1{
+  font-family:"InboxBrush","Nanum Brush Script","Gaegu",Pretendard,-apple-system,"Apple SD Gothic Neo",sans-serif;
+  font-size:24px;font-weight:400;line-height:1.1;letter-spacing:0;padding-top:3px;
+}
+@media (max-width:400px){ .brand h1{font-size:22px;padding-top:2px} }
+/* 목표 버튼 — 넓은 화면은 🎯 목표, 좁은 화면은 아이콘만 */
+.top-btn.goal{padding:0 11px}
+.top-btn.goal .gl{font-size:13px;font-weight:800;letter-spacing:-.02em}
+.top-btn.goal .gi{font-size:15px;line-height:1}
+@media (max-width:600px){
+  .top-btn.goal{width:36px;padding:0;justify-content:center;flex:none}
+  .top-btn.goal .gl{display:none}
+}
+
+/* ── 이번 주 꼭 기억할 한 문장 (얇은 배너) ── */
+.weekbar{max-width:1160px;margin:0 auto;padding:0 18px 4px;display:flex;min-width:0}
+.week-in{
+  display:flex;align-items:center;gap:8px;width:100%;min-width:0;
+  background:color-mix(in srgb, var(--accent) 5%, var(--surface));
+  border:1px solid color-mix(in srgb, var(--accent) 15%, transparent);
+  border-radius:13px;padding:8px 12px;text-align:left;
+  transition:background .14s, border-color .14s;
+}
+.week-in:active{background:color-mix(in srgb, var(--accent) 10%, var(--surface))}
+.week-pen{flex:none;display:grid;place-items:center;color:var(--accent-ink);opacity:.85}
+.week-pen svg{width:14px;height:14px}
+.week-k{flex:none;font-size:10px;font-weight:900;letter-spacing:.06em;color:var(--accent-ink);opacity:.85;white-space:nowrap}
+.week-t{
+  flex:1;min-width:0;font-size:13.5px;font-weight:700;color:var(--text);
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;letter-spacing:-.01em;
+}
+.week-t.ph{color:var(--sub);font-weight:600}
+.week-edit{display:flex;align-items:center;gap:6px;width:100%;min-width:0}
+.week-edit[hidden]{display:none}
+.week-edit input{
+  flex:1;min-width:0;height:34px;border-radius:9px;background:var(--surface);
+  padding:0 10px;font-size:13.5px;font-weight:700;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--accent) 28%, transparent);
+}
+.week-edit .wbtn{
+  flex:none;height:30px;padding:0 10px;border-radius:9px;background:var(--accent);color:#fff;
+  font-size:12px;font-weight:800;
+}
+.week-edit .wdel{flex:none;width:28px;height:28px;border-radius:8px;color:var(--sub);font-size:13px}
+.weekbar .week-in[hidden]{display:none}
+@media (max-width:420px){ .week-k{display:none} }
+
+/* ── 3일 지난 단기 메모 — Now or Never ── */
+.nowbar{max-width:1160px;margin:0 auto;padding:0 18px 4px;display:flex;min-width:0}
+.nowbar[hidden]{display:none}
+.now-in{
+  display:flex;align-items:center;gap:4px;width:100%;min-width:0;
+  background:color-mix(in srgb, var(--star) 12%, var(--surface));
+  border:1px solid color-mix(in srgb, var(--star) 33%, transparent);
+  border-radius:13px;padding:6px 7px 6px 12px;
+}
+.now-main{display:flex;align-items:center;gap:7px;flex:1;min-width:0;text-align:left;padding:2px 0}
+.now-k{flex:none;font-size:9.5px;font-weight:900;letter-spacing:.1em;color:var(--star-ink);white-space:nowrap}
+.now-n{
+  flex:none;font-size:11px;font-weight:900;color:var(--star-ink);
+  background:color-mix(in srgb, var(--star) 26%, transparent);border-radius:999px;padding:1px 7px;
+  font-variant-numeric:tabular-nums;
+}
+.now-t{
+  flex:1;min-width:0;font-size:13px;font-weight:700;color:var(--text);
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+}
+.now-done{
+  flex:none;width:30px;height:30px;border-radius:9px;display:grid;place-items:center;
+  color:var(--star-ink);background:color-mix(in srgb, var(--star) 20%, var(--surface));
+}
+.now-done svg{width:15px;height:15px}
+.now-done:active{transform:scale(.92)}
+
+/* ── 메모 안 체크박스 ☐ / ☑ — 카드에서 바로 눌러 토글 ── */
+.chkline{display:flex;align-items:flex-start;gap:8px;width:100%;text-align:left;padding:2px 0;border-radius:8px}
+.chkline .cbx{
+  flex:none;width:19px;height:19px;border-radius:6px;margin-top:2px;
+  border:1.8px solid var(--line);background:var(--surface);
+  display:grid;place-items:center;color:#fff;transition:background .14s,border-color .14s,transform .1s;
+}
+.chkline .cbx svg{width:12px;height:12px;opacity:0}
+.chkline:active .cbx{transform:scale(.9)}
+.chkline[aria-pressed="true"] .cbx{background:var(--accent);border-color:var(--accent)}
+.chkline[aria-pressed="true"] .cbx svg{opacity:1}
+.chkline .clbl{
+  flex:1;min-width:0;font-size:15.5px;line-height:1.5;font-weight:500;
+  overflow-wrap:anywhere;word-break:break-word;
+}
+.chkline[aria-pressed="true"] .clbl{color:var(--sub);text-decoration:line-through;text-decoration-color:var(--sub)}
+.item .body .txt + .chkline{margin-top:3px}
+.item .body .chkline + .txt{margin-top:3px}
+.item.done .chkline .clbl{text-decoration-color:var(--sub)}
+/* 고치기 시트의 체크 항목 */
+.edit-checks{margin-top:10px;display:flex;flex-direction:column;gap:2px}
+.edit-checks[hidden]{display:none}
+.edit-checks .ec-h{font-size:11.5px;font-weight:800;color:var(--sub);margin:2px 0 4px}
+.edit-checks .chkline{background:var(--surface2);padding:6px 9px}
+.edit-checks .chkline .clbl{font-size:13.5px}
+
+/* ── 🎯 목표 시트 ── */
+.goalsec-note{font-size:11.5px;color:var(--sub);font-weight:600;line-height:1.5;margin:-6px 0 10px}
+.steprows{display:flex;flex-direction:column;gap:6px}
+.steprow{display:flex;align-items:center;gap:8px;min-width:0}
+.stepn{
+  flex:none;width:25px;height:25px;border-radius:50%;background:var(--surface2);
+  color:var(--sub);font-size:11px;font-weight:900;display:grid;place-items:center;
+  font-variant-numeric:tabular-nums;
+}
+.steprow input{
+  flex:1;min-width:0;height:40px;border-radius:11px;background:var(--surface2);
+  padding:0 12px;font-size:14px;font-weight:600;
+}
+.steprow input::placeholder{color:var(--sub);font-weight:500}
+.yearrows{display:flex;flex-direction:column;gap:8px}
+.yearrow{background:var(--surface2);border-radius:13px;padding:10px;min-width:0}
+.yr-top{display:flex;align-items:center;gap:6px;min-width:0}
+.yr-top input{
+  flex:1;min-width:0;height:38px;border-radius:10px;background:var(--surface);
+  padding:0 11px;font-size:13.5px;font-weight:700;
+}
+.yr-top input::placeholder{color:var(--sub);font-weight:500}
+.yr-del{flex:none;width:30px;height:30px;border-radius:9px;color:var(--sub);font-size:13px;background:var(--surface)}
+.yr-status{display:flex;gap:5px;margin-top:7px;flex-wrap:wrap}
+.yr-st{
+  height:28px;padding:0 10px;border-radius:999px;background:var(--surface);color:var(--sub);
+  font-size:11.5px;font-weight:800;border:1px solid transparent;
+}
+.yr-st.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+.yr-prog{display:flex;align-items:center;gap:9px;margin-top:8px}
+.yr-prog input[type=range]{flex:1;min-width:0;accent-color:var(--accent);height:22px}
+.yr-pct{flex:none;min-width:40px;text-align:right;font-size:12px;font-weight:900;color:var(--accent-ink);font-variant-numeric:tabular-nums}
+.yr-memo{
+  width:100%;margin-top:8px;height:34px;border-radius:9px;background:var(--surface);
+  padding:0 11px;font-size:12.5px;font-weight:600;
+}
+.yr-memo::placeholder{color:var(--sub);font-weight:500}
+.goaladd{
+  display:flex;align-items:center;justify-content:center;gap:6px;width:100%;height:40px;margin-top:8px;
+  border:1px dashed var(--line);border-radius:11px;color:var(--text2);font-size:13px;font-weight:800;
+}
+.goalempty{font-size:12.5px;color:var(--sub);font-weight:600;padding:8px 2px}
+/* 목표 버튼에 진행률 배지 */
+.top-btn.goal .gdot{display:none;font-size:10px;font-weight:900;color:var(--accent-ink)}
 </style>
 </head>
 <body>
@@ -786,7 +938,7 @@ body.tags-open .toast.show{transform:translate(-50%,0)}
     <span class="brand-mark" aria-hidden="true">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M3 13.5 5.6 5.2A2 2 0 0 1 7.5 4h9a2 2 0 0 1 1.9 1.2L21 13.5"/><path d="M3 13.5h4.2l1.3 2.2h6.9l1.3-2.2H21v3.9A2.6 2.6 0 0 1 18.4 20H5.6A2.6 2.6 0 0 1 3 17.4z"/></svg>
     </span>
-    <h1>메모 인박스</h1>
+    <h1>성취자 인박스</h1>
   </div>
   <div class="top-spacer"></div>
   <button type="button" class="sync-pill" id="syncPill" hidden aria-label="지금 동기화" title="지금 동기화"></button>
@@ -797,10 +949,28 @@ body.tags-open .toast.show{transform:translate(-50%,0)}
     <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="6" width="19" height="12" rx="3"/><path d="M6 10h.01M9.5 10h.01M13 10h.01M16.5 10h.01M18 14H6"/></svg>
   </button>
   <button class="top-btn round" id="helpBtn" aria-label="도움말" title="이렇게 분류해요">?</button>
+  <button class="top-btn goal" id="goalBtn" aria-label="목표 — 9단계 목표와 최근 1년 진행상황" title="🎯 9단계 목표 · 최근 1년 진행상황"><span class="gi" aria-hidden="true">🎯</span><span class="gl">목표</span><span class="gdot" id="goalDot" hidden></span></button>
   <button class="top-btn" id="authBtn" title="로그인하면 폰·노트북이 이어져요">
     <span class="who">로그인</span>
   </button>
 </header>
+
+<!-- 이번 주 꼭 기억할 한 문장 — 얇은 배너. 누르면 그 자리에서 고쳐 쓴다 -->
+<div class="weekbar" id="weekBar">
+  <button type="button" class="week-in" id="weekView" aria-label="이번 주 꼭 기억할 한 문장 적기">
+    <span class="week-pen" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4.2L19.6 8.6a2.1 2.1 0 0 0 0-3L18.4 4.4a2.1 2.1 0 0 0-3 0L4 15.8z"/><path d="m14.6 5.2 4.2 4.2"/></svg></span>
+    <span class="week-k">이번 주 한 문장</span>
+    <span class="week-t ph" id="weekText">이번 주 꼭 기억할 한 문장을 적어두세요</span>
+  </button>
+  <form class="week-edit" id="weekForm" autocomplete="off" hidden>
+    <input id="weekInput" maxlength="120" placeholder="이번 주 꼭 기억할 한 문장" aria-label="이번 주 꼭 기억할 한 문장" enterkeyhint="done">
+    <button type="submit" class="wbtn" id="weekSave">저장</button>
+    <button type="button" class="wdel" id="weekClear" aria-label="한 문장 지우기" title="지우기" hidden>✕</button>
+  </form>
+</div>
+
+<!-- 사흘 지난 '내일·일주일' 메모 — 화면을 가로막지 않는 슬림 배너 -->
+<div class="nowbar" id="nowBar" hidden></div>
 
 <main class="layout">
   <section class="side">
@@ -859,6 +1029,7 @@ body.tags-open .toast.show{transform:translate(-50%,0)}
   <h2 id="editTitle">메모 고치기</h2>
   <div class="sub" id="editWhen"></div>
   <textarea id="editText" rows="3"></textarea>
+  <div class="edit-checks" id="editChecks" hidden></div>
   <div class="media-row">
     <div id="editImgs"></div>
     <button class="addimg" id="editImgAdd" type="button" aria-label="사진 추가">
@@ -933,6 +1104,9 @@ body.tags-open .toast.show{transform:translate(-50%,0)}
   <div class="rule"><div class="k"><span class="tag" style="background:var(--star-weak);color:var(--star-ink)">⭐ 중요</span></div><div class="v">메모 오른쪽 <b>☆</b>를 누르면 <b>⭐</b>로 바뀌어요. 필터 줄의 <b>⭐ 중요</b>를 누르면 별 표시한 메모만 모아 볼 수 있어요.</div></div>
   <div class="rule"><div class="k"><span class="tag" style="background:var(--accent-weak);color:var(--accent-ink)">이어 붙이기</span></div><div class="v">같은 꼬리표의 메모가 이미 있을 때는 저장할 때 <b>“이어서 합칠까요?”</b>를 물어요. 합치면 한 메모에 줄로 이어 붙고, 새 메모로 저장할 수도 있어요. 적는 중에는 아무것도 묻지 않아요.</div></div>
   <div class="rule"><div class="k"><span class="tag" style="background:var(--surface3);color:var(--text2)">밀기</span></div><div class="v">메모를 <b>왼쪽으로 밀면 삭제</b>(6초 동안 <b>되돌리기</b>), <b>오른쪽으로 밀면 ⭐ 중요</b>가 켜지고 꺼져요. 세로로 스크롤할 땐 그냥 넘어가요.</div></div>
+  <div class="rule"><div class="k"><span class="tag" style="background:var(--accent-weak);color:var(--accent-ink)">체크박스</span></div><div class="v">본문 줄 첫머리에서 <b>[</b> 한 글자만 치면 바로 <b>☐</b>로 바뀌어요. 저장한 메모 카드에서 <b>☐를 누르면 ☑</b>로 체크되고 다시 누르면 풀려요.</div></div>
+  <div class="rule"><div class="k"><span class="tag" style="background:var(--accent-weak);color:var(--accent-ink)">번호</span></div><div class="v"><b>1. </b>로 시작해 <b>Enter</b>를 누르면 다음 줄에 <b>2. </b>가 자동으로 들어가요. 내용 없이 번호만 남기고 Enter를 한 번 더 누르면 번호가 지워지며 빠져나와요.</div></div>
+  <div class="rule"><div class="k"><span class="tag" style="background:var(--accent-weak);color:var(--accent-ink)">🎯 목표</span></div><div class="v">헤더의 <b>🎯 목표</b>를 누르면 <b>9단계 목표</b>와 <b>최근 1년 실행 항목·진행률</b>을 적어 둘 수 있어요. 첫 화면은 그대로 단순해요.</div></div>
   <div class="rule"><div class="k"><span class="tag" style="background:var(--accent-weak);color:var(--accent-ink)">동기화</span></div><div class="v">로그인하면 폰·노트북이 같은 계정으로 이어져요. 로그인 전 메모는 로그인할 때 합쳐집니다. 헤더의 ☁️를 누르면 지금 바로 맞춰요.</div></div>
   <div class="sheet-actions"><button class="btn-primary" id="helpClose" type="button">알겠어요</button></div>
 </div>
@@ -966,6 +1140,23 @@ body.tags-open .toast.show{transform:translate(-50%,0)}
     <button class="linkbtn" type="button" id="keysReset">기본값으로 되돌리기</button>
   </div>
   <div class="sheet-actions"><button class="btn-primary" id="keysClose" type="button">닫기</button></div>
+</div>
+
+<!-- 🎯 목표 — 9단계 · 최근 1년 실행 항목 & 진행상황 -->
+<div class="sheet" id="goalSheet" role="dialog" aria-modal="true" aria-labelledby="goalTitle">
+  <div class="grab"></div>
+  <h2 id="goalTitle">🎯 목표</h2>
+  <div class="sub">큰 목표는 9단계로, 올해 할 일은 진행률로. 여기 적은 건 메모와 따로 저장돼요.</div>
+  <div class="field-label" style="margin-top:2px">9단계 목표</div>
+  <div class="goalsec-note">1단계가 지금, 9단계가 도착점이에요. 비워 둬도 괜찮아요.</div>
+  <div class="steprows" id="goalSteps"></div>
+  <div class="field-label">최근 1년 실행 항목</div>
+  <div class="yearrows" id="goalYear"></div>
+  <button type="button" class="goaladd" id="goalAddYear">＋ 실행 항목 추가</button>
+  <div class="sheet-actions">
+    <button class="btn-ghost" id="goalClose" type="button">닫기</button>
+    <button class="btn-primary" id="goalSave" type="button">저장</button>
+  </div>
 </div>
 
 <input type="file" id="imgFile" accept="image/*" multiple class="sr-only" tabindex="-1" aria-hidden="true">
@@ -1228,7 +1419,7 @@ function computeTags(text){
    2. 상태 · 저장
    ══════════════════════════════════════════════════════════════ */
 var LS = "memo_inbox_v1";
-var state = { v:1, updatedAt:0, items:[], deleted:{}, rules:defaultRules(), rulesUpdatedAt:0 };
+var state = { v:1, updatedAt:0, items:[], deleted:{}, rules:defaultRules(), rulesUpdatedAt:0, goals:defaultGoals() };
 useRules(state.rules);
 var sbClient = null, authUser = null, pushTimer = null, pushBusy = false, tableState = "unknown", authMode = "login";
 var filter = "전체", query = "";
@@ -1252,12 +1443,14 @@ function loadLocal(){
           items: s.items.filter(function(i){ return i && i.id && typeof i.text === "string"; }),
           deleted: s.deleted || {},
           rules: hadRules ? sanitizeRules(s.rules) : defaultRules(),
-          rulesUpdatedAt: hadRules ? (s.rulesUpdatedAt || 0) : 0
+          rulesUpdatedAt: hadRules ? (s.rulesUpdatedAt || 0) : 0,
+          goals: sanitizeGoals(s.goals)
         };
       }
     }
   } catch(e){ /* 저장소 막힘 → 메모리로 동작 */ }
   if (!Array.isArray(state.rules)){ state.rules = defaultRules(); state.rulesUpdatedAt = 0; }
+  if (!state.goals) state.goals = defaultGoals();
   useRules(state.rules);
 }
 function saveLocal(){
@@ -1306,6 +1499,8 @@ function snapOf(s){
   var out = { v:1, updatedAt: s.updatedAt || 0, items: (s.items||[]).slice(), deleted: del };
   // 꼬리표 설정도 함께 옮긴다. 예전 스냅샷에는 rules가 없을 수 있다.
   if (Array.isArray(s.rules)){ out.rules = cloneRules(s.rules); out.rulesUpdatedAt = s.rulesUpdatedAt || 0; }
+  // 🎯 목표·이번 주 한 문장 — 메모와 별개의 상태. 예전 스냅샷에는 없고, 없으면 그대로 둔다.
+  if (s.goals){ out.goals = cloneGoals(s.goals); }
   return out;
 }
 function snapshot(){ return snapOf(state); }
@@ -1401,6 +1596,9 @@ function mergeSnapshots(a, b){
     }
   });
   if (rules){ out.rules = cloneRules(rules); out.rulesUpdatedAt = rulesUpdatedAt < 0 ? 0 : rulesUpdatedAt; }
+  // 목표·한 문장은 부분별로 마지막에 고친 쪽을 따른다(메모 항목과 완전히 분리 — 서로 덮어쓰지 않는다).
+  var goals = mergeGoals(a.goals, b.goals);
+  if (goals) out.goals = goals;
   return out;
 }
 
@@ -1408,6 +1606,7 @@ function applyState(next){
   state = next;
   if (!Array.isArray(state.rules)){ state.rules = defaultRules(); state.rulesUpdatedAt = 0; }
   else state.rules = sanitizeRules(state.rules);
+  state.goals = sanitizeGoals(state.goals);
   useRules(state.rules);
   saveLocal();
   render();
@@ -1434,6 +1633,10 @@ function snapDiffers(a, b){
     var au = a.rulesUpdatedAt || 0, bu = b.rulesUpdatedAt || 0;
     if (au !== bu) return true;
   }
+  // 목표·한 문장
+  var ag = a.goals, bg = b.goals;
+  if (!!ag !== !!bg) return true;
+  if (ag && bg && (ag.updatedAt || 0) !== (bg.updatedAt || 0)) return true;
   return false;
 }
 
@@ -1612,7 +1815,7 @@ function itemHTML(it){
     + '<article class="item'+(isDone?' done':'')+(it.id===freshId?' fresh':'')+(starred?' star':'')+'" data-id="'+esc(it.id)+'">'
     + check
     + '<div class="body">'
-      + (txt ? '<p class="txt">' + esc(txt) +'</p>' : '')
+      + (txt ? textHTML(txt) : '')
       + imgsHTML(pics)
       + '<div class="meta">'+ hb + tagChips(it)
         + '<span class="time">'+hhmm(it.created)+'</span>'
@@ -1726,6 +1929,7 @@ function render(){
   renderFilters();
   renderHPick();
   renderRuleList();
+  renderBanners();
   var feed = document.getElementById("feed");
   var list = filteredItems();
   var pinned = list.filter(function(i){ return i.pinned; }).sort(function(a,b){ return b.created - a.created; });
@@ -1794,6 +1998,377 @@ function renderStats(){
     + '<div class="stat"><b>'+today+'</b><span>오늘 담은 생각</span></div>'
     + '<div class="stat"><b>'+state.items.length+'</b><span>전체 메모</span></div>'
     + '<div class="stat"><b>'+todos+'</b><span>남은 할일</span></div>';
+}
+
+/* ══════════════════════════════════════════════════════════════
+   3-5. v10 — 목표 · 이번 주 한 문장 · Now or Never · 체크박스
+   목표·한 문장은 메모(state.items)와 완전히 분리된 state.goals 에만 저장한다.
+   예전 저장소에 goals가 없으면 빈 목표로 시작하고, 메모는 한 개도 건드리지 않는다.
+   ══════════════════════════════════════════════════════════════ */
+var GOAL_STATUS = [
+  { key:"plan",  label:"시작 전" },
+  { key:"doing", label:"진행 중" },
+  { key:"done",  label:"완료" }
+];
+var GOAL_ST_LABEL = { plan:"시작 전", doing:"진행 중", done:"완료" };
+var GOAL_MAX_YEAR = 30;
+
+function blankSteps(){ var a = []; for (var i=0;i<9;i++) a.push(""); return a; }
+function defaultGoals(){
+  return { weekly:{ text:"", at:0 }, steps:blankSteps(), stepsAt:0, year:[], yearAt:0, updatedAt:0 };
+}
+function goalStatusOf(s){ return GOAL_ST_LABEL[s] ? s : "plan"; }
+function goalProgressOf(n){ n = Number(n); if (!isFinite(n)) return 0; return Math.max(0, Math.min(100, Math.round(n))); }
+function sanitizeGoals(g){
+  g = (g && typeof g === "object") ? g : {};
+  var w = (g.weekly && typeof g.weekly === "object") ? g.weekly : {};
+  var steps = Array.isArray(g.steps) ? g.steps.slice(0, 9).map(function(s){ return typeof s === "string" ? s.slice(0, 160) : ""; }) : [];
+  while (steps.length < 9) steps.push("");
+  var year = [], seen = {};
+  (Array.isArray(g.year) ? g.year : []).forEach(function(r){
+    if (!r || typeof r !== "object" || year.length >= GOAL_MAX_YEAR) return;
+    var id = String(r.id || "").slice(0, 24) || uid();
+    if (seen[id]) return;
+    seen[id] = 1;
+    year.push({
+      id: id,
+      title: String(r.title == null ? "" : r.title).slice(0, 120),
+      status: goalStatusOf(r.status),
+      progress: goalProgressOf(r.progress),
+      memo: String(r.memo == null ? "" : r.memo).slice(0, 300),
+      at: Number(r.at) || 0
+    });
+  });
+  return {
+    weekly: { text: String(w.text == null ? "" : w.text).slice(0, 160), at: Number(w.at) || 0 },
+    steps: steps, stepsAt: Number(g.stepsAt) || 0,
+    year: year, yearAt: Number(g.yearAt) || 0,
+    updatedAt: Number(g.updatedAt) || 0
+  };
+}
+function cloneGoals(g){ return JSON.parse(JSON.stringify(sanitizeGoals(g))); }
+function goalsOf(){ if (!state.goals) state.goals = defaultGoals(); return state.goals; }
+/* 부분별 마지막 수정 우선 — 한 기기에서 한 문장을, 다른 기기에서 목표 단계를 고쳐도 둘 다 살아남는다 */
+function mergeGoals(a, b){
+  if (!a && !b) return null;
+  if (!a) return cloneGoals(b);
+  if (!b) return cloneGoals(a);
+  var A = sanitizeGoals(a), B = sanitizeGoals(b), out = sanitizeGoals({});
+  out.weekly = (A.weekly.at || 0) >= (B.weekly.at || 0) ? A.weekly : B.weekly;
+  out.steps = (A.stepsAt || 0) >= (B.stepsAt || 0) ? A.steps : B.steps;
+  out.stepsAt = Math.max(A.stepsAt || 0, B.stepsAt || 0);
+  out.year = (A.yearAt || 0) >= (B.yearAt || 0) ? A.year : B.year;
+  out.yearAt = Math.max(A.yearAt || 0, B.yearAt || 0);
+  out.updatedAt = Math.max(A.updatedAt || 0, B.updatedAt || 0);
+  return out;
+}
+/* 목표를 고쳤다 — 저장소·동기화에 반영 */
+function commitGoals(msg){
+  var g = goalsOf(), now = Date.now();
+  g.updatedAt = now; state.updatedAt = now;
+  saveLocal(); render(); maybeSync();
+  if (msg) toast(msg);
+}
+
+/* ── 이번 주 꼭 기억할 한 문장 (헤더 아래 얇은 배너) ── */
+var weekEditing = false;
+function weekText(){ return goalsOf().weekly.text || ""; }
+function renderWeekBar(){
+  var t = weekText();
+  var el = document.getElementById("weekText");
+  if (el){
+    el.textContent = t || "이번 주 꼭 기억할 한 문장을 적어두세요";
+    el.classList.toggle("ph", !t);
+  }
+  var view = document.getElementById("weekView");
+  if (view) view.title = t ? (t + " · 눌러서 고치기") : "눌러서 이번 주 한 문장 적기";
+}
+function openWeekEdit(){
+  if (weekEditing) return;
+  weekEditing = true;
+  var form = document.getElementById("weekForm"), view = document.getElementById("weekView"),
+      inp = document.getElementById("weekInput"), clr = document.getElementById("weekClear");
+  if (!form || !view || !inp) return;
+  inp.value = weekText();
+  form.hidden = false; view.hidden = true; clr.hidden = !inp.value;
+  setTimeout(function(){ inp.focus(); inp.setSelectionRange(inp.value.length, inp.value.length); }, 30);
+}
+function closeWeekEdit(){
+  weekEditing = false;
+  var form = document.getElementById("weekForm"), view = document.getElementById("weekView");
+  if (form) form.hidden = true;
+  if (view) view.hidden = false;
+}
+function saveWeek(text){
+  if (!weekEditing && text === undefined) return;
+  var g = goalsOf(), now = Date.now();
+  text = String(text == null ? "" : text).trim().slice(0, 160);
+  var prev = g.weekly.text || "";
+  closeWeekEdit();
+  if (prev === text){ renderWeekBar(); return; }
+  g.weekly.text = text;
+  g.weekly.at = now; g.updatedAt = now; state.updatedAt = now;
+  saveLocal(); renderWeekBar(); maybeSync();
+  toast(text ? "이번 주 한 문장으로 고정했어요" : "이번 주 한 문장을 지웠어요");
+}
+
+/* ── 사흘 지난 '내일·일주일' 메모 — NOW OR NEVER ── */
+var NOW_AFTER = 72 * 3600 * 1000;      // 작성 후 72시간
+function overdueItems(){
+  var now = Date.now(), out = [];
+  state.items.forEach(function(it){
+    var k = horizonOf(it);
+    if (k !== "tomorrow" && k !== "week") return;   // 단기 실행 시점만
+    if (it.done) return;                              // 이미 끝낸 건 띄우지 않는다
+    if ((now - (it.created || 0)) < NOW_AFTER) return;
+    out.push(it);
+  });
+  return out.sort(function(a,b){ return (a.created||0) - (b.created||0); });
+}
+function briefOf(it){
+  var t = displayText(it).replace(/\s+/g, " ").trim();
+  if (!t) t = imagesOf(it).length ? "사진 " + imagesOf(it).length + "장" : "메모";
+  if (t.length > 32) t = t.slice(0, 31) + "…";
+  return t;
+}
+function renderNowBar(){
+  var box = document.getElementById("nowBar"); if (!box) return;
+  var list = overdueItems();
+  if (!list.length){ box.hidden = true; box.innerHTML = ""; return; }
+  var top = list[0], hz = horizonRule(top), brief = briefOf(top);
+  box.hidden = false;
+  box.innerHTML = '<div class="now-in">'
+    + '<button type="button" class="now-main" data-now="open" title="' + esc(brief) + ' · 눌러서 열기"'
+      + ' aria-label="Now or Never — ' + esc(brief) + ', 눌러서 메모 열기">'
+      + '<span class="now-k">NOW OR NEVER</span>'
+      + '<span class="now-n">' + list.length + '</span>'
+      + '<span class="now-t">' + esc(brief) + (list.length > 1 ? " 외 " + (list.length - 1) + "개" : "") + '</span>'
+      + (hz ? '<span class="now-hz">' + esc(hz.label) + '</span>' : '')
+    + '</button>'
+    + '<button type="button" class="now-done" data-now="done" aria-label="맨 위 메모 완료" title="맨 위 메모 완료">'
+      + '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 13 4.2 4.2L19 7"/></svg>'
+    + '</button>'
+  + '</div>';
+}
+function renderBanners(){ renderWeekBar(); renderNowBar(); }
+
+/* ── 메모 안 체크박스: 줄 첫머리에서 '[' 한 번 → ☐ , 카드에서 눌러 ☐↔☑ ── */
+var BOX_UNDONE = "☐", BOX_DONE = "☑";
+var CHECK_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"><path d="m5 13 4.2 4.2L19 7"/></svg>';
+var BOX_LINE_RE = /^([ \t]*)(☐|☑)([ \t]?)([\s\S]*)$/;
+function checksOf(text){
+  var out = [];
+  String(text || "").split("\n").forEach(function(ln, i){
+    var m = BOX_LINE_RE.exec(ln);
+    if (m) out.push({ i:i, done:m[2] === BOX_DONE, label:m[4] });
+  });
+  return out;
+}
+/* 카드 본문 — ☐/☑ 줄은 그 자리에서 누를 수 있는 체크박스로 그린다 */
+function textHTML(txt){
+  var lines = String(txt).split("\n"), out = [], buf = [];
+  function flush(){
+    if (!buf.length) return;
+    out.push('<p class="txt">' + esc(buf.join("\n")) + '</p>');
+    buf = [];
+  }
+  lines.forEach(function(ln, i){
+    var m = BOX_LINE_RE.exec(ln);
+    if (!m){ buf.push(ln); return; }
+    flush();
+    out.push('<button type="button" class="chkline" data-act="chk" data-line="' + i + '" aria-pressed="' + (m[2] === BOX_DONE) + '" title="눌러서 체크">'
+      + '<span class="cbx" aria-hidden="true">' + CHECK_SVG + '</span>'
+      + '<span class="clbl">' + (m[4] ? esc(m[4]) : '&nbsp;') + '</span></button>');
+  });
+  flush();
+  return out.join("");
+}
+function toggleCheckLine(id, lineIdx){
+  var it = findItem(id); if (!it) return false;
+  var lines = String(it.text || "").split("\n");
+  var m = BOX_LINE_RE.exec(lines[lineIdx] || "");
+  if (!m) return false;
+  var nowDone = m[2] === BOX_UNDONE;
+  lines[lineIdx] = m[1] + (nowDone ? BOX_DONE : BOX_UNDONE) + (m[3] || " ") + m[4];
+  it.text = lines.join("\n");
+  touch(it);
+  saveLocal(); render(); maybeSync();
+  if (nowDone) toast("✓ 체크했어요");
+  return true;
+}
+/* 입력란에서 '[' 한 글자 → 즉시 ☐ (줄 첫머리·공백 뒤에서만) */
+function autoCheckbox(el){
+  if (!el) return false;
+  var v = el.value, pos = el.selectionStart;
+  if (typeof pos !== "number" || pos !== el.selectionEnd) return false;
+  var before = v.slice(0, pos);
+  if (!/(^|\n)[ \t]*\[$/.test(before)) return false;
+  var nb = before.slice(0, -1) + BOX_UNDONE + " ";
+  el.value = nb + v.slice(pos);
+  var np = nb.length;
+  el.setSelectionRange(np, np);
+  if (el === inputEl){ autoGrow(el); setSendState(); updateHint(); } else autoGrow(el);
+  return true;
+}
+/* ☐ 로 바뀐 직후 습관적으로 누른 ']' 는 먹지 않는다 */
+function swallowCloseBracket(el, e){
+  if (!el || e.key !== "]" || e.isComposing) return false;
+  var pos = el.selectionStart;
+  if (typeof pos !== "number" || pos !== el.selectionEnd || pos < 2) return false;
+  var pre = el.value.slice(pos - 2, pos);
+  if (pre !== "☐ " && pre !== "☑ ") return false;
+  e.preventDefault();
+  return true;
+}
+/* '1. ' 로 시작한 줄에서 Enter → 다음 줄에 '2. ' */
+var NUM_LINE_RE = /^([ \t]*)(\d{1,2})\.([ \t]?)([\s\S]*)$/;
+function listEnter(el, e){
+  if (!el || e.key !== "Enter" || e.shiftKey || e.isComposing) return false;
+  var v = el.value, pos = el.selectionStart;
+  if (typeof pos !== "number" || pos !== el.selectionEnd) return false;
+  var before = v.slice(0, pos), after = v.slice(pos);
+  var lineStart = before.lastIndexOf("\n") + 1;
+  var m = NUM_LINE_RE.exec(before.slice(lineStart));
+  if (!m) return false;
+  e.preventDefault();
+  if (!String(m[4]).trim()){
+    // 번호만 있는 줄 → 자동 번호를 지우고 일반 줄로 빠져나온다
+    el.value = before.slice(0, lineStart) + after;
+    el.setSelectionRange(lineStart, lineStart);
+  } else {
+    var ins = "\n" + m[1] + (parseInt(m[2], 10) + 1) + ". ";
+    el.value = before + ins + after;
+    var np = before.length + ins.length;
+    el.setSelectionRange(np, np);
+  }
+  if (el === inputEl){ autoGrow(el); setSendState(); updateHint(); } else autoGrow(el);
+  return true;
+}
+
+/* ── 고치기 시트의 체크 항목 ── */
+function renderEditChecks(){
+  var box = document.getElementById("editChecks"); if (!box) return;
+  var ta = document.getElementById("editText");
+  var rows = ta ? checksOf(ta.value) : [];
+  if (!rows.length){ box.hidden = true; box.innerHTML = ""; return; }
+  box.hidden = false;
+  box.innerHTML = '<div class="ec-h">체크 항목 · 누르면 토글, <b>저장</b>을 누르면 반영돼요</div>'
+    + rows.map(function(r){
+        return '<button type="button" class="chkline" data-echk="' + r.i + '" aria-pressed="' + r.done + '">'
+          + '<span class="cbx" aria-hidden="true">' + CHECK_SVG + '</span>'
+          + '<span class="clbl">' + (r.label ? esc(r.label) : '&nbsp;') + '</span></button>';
+      }).join("");
+}
+function toggleEditCheck(lineIdx){
+  var ta = document.getElementById("editText"); if (!ta) return;
+  var lines = ta.value.split("\n");
+  var m = BOX_LINE_RE.exec(lines[lineIdx] || ""); if (!m) return;
+  var nowDone = m[2] === BOX_UNDONE;
+  lines[lineIdx] = m[1] + (nowDone ? BOX_DONE : BOX_UNDONE) + (m[3] || " ") + m[4];
+  ta.value = lines.join("\n");
+  autoGrow(ta);
+  renderEditChecks();
+}
+
+/* ── 🎯 목표 시트 (9단계 · 최근 1년 실행 항목) ── */
+var goalDraft = null;
+function openGoals(){
+  goalDraft = cloneGoals(goalsOf());
+  renderGoalsSheet();
+  hideToast();
+  openSheet(document.getElementById("goalSheet"));
+}
+function renderGoalsSheet(){
+  var g = goalDraft || cloneGoals(goalsOf());
+  var steps = document.getElementById("goalSteps");
+  if (steps){
+    steps.innerHTML = g.steps.map(function(s, i){
+      var ph = i === 0 ? "지금 하는 일" : (i === 8 ? "도착점" : "중간 단계");
+      return '<div class="steprow"><span class="stepn">' + (i+1) + '</span>'
+        + '<input class="gstep" data-i="' + i + '" maxlength="160" value="' + esc(s) + '" placeholder="' + ph + '" aria-label="' + (i+1) + '단계 목표" autocomplete="off"></div>';
+    }).join("");
+  }
+  var ybox = document.getElementById("goalYear");
+  if (ybox){
+    if (!g.year.length){
+      ybox.innerHTML = '<div class="goalempty">아직 실행 항목이 없어요. 아래 <b>＋ 실행 항목 추가</b>로 1년 동안 할 일을 적어보세요.</div>';
+    } else {
+      ybox.innerHTML = g.year.map(function(r, i){
+        var st = GOAL_STATUS.map(function(s){
+          return '<button type="button" class="yr-st' + (r.status === s.key ? ' on' : '') + '" data-st="' + s.key + '" data-i="' + i + '" aria-pressed="' + (r.status === s.key) + '">' + s.label + '</button>';
+        }).join("");
+        return '<div class="yearrow" data-i="' + i + '">'
+          + '<div class="yr-top"><input class="yr-title" data-i="' + i + '" maxlength="120" value="' + esc(r.title) + '" placeholder="예: 훅팟 유료 사용자 1,000명" aria-label="실행 항목" autocomplete="off">'
+          + '<button type="button" class="yr-del" data-del="' + i + '" aria-label="이 항목 지우기">✕</button></div>'
+          + '<div class="yr-status">' + st + '</div>'
+          + '<div class="yr-prog"><input type="range" min="0" max="100" step="5" value="' + r.progress + '" data-rng="' + i + '" aria-label="진행률"><span class="yr-pct" id="yrPct' + i + '">' + r.progress + '%</span></div>'
+          + '<input class="yr-memo" data-memo="' + i + '" maxlength="300" value="' + esc(r.memo) + '" placeholder="지금 상황 메모 (예: 결제 붙이는 중)" aria-label="진행 상황 메모" autocomplete="off">'
+        + '</div>';
+      }).join("");
+    }
+  }
+}
+/* 시트에 적힌 값을 하나의 목표 객체로 읽는다(저장 전 임시값) */
+function readGoalsSheet(){
+  var g = goalDraft || cloneGoals(goalsOf());
+  var stepsEls = document.querySelectorAll("#goalSteps .gstep");
+  if (stepsEls.length){
+    var arr = [];
+    for (var i=0;i<stepsEls.length && i<9;i++) arr.push(String(stepsEls[i].value || "").slice(0,160));
+    while (arr.length < 9) arr.push("");
+    g.steps = arr;
+  }
+  var year = [];
+  document.querySelectorAll("#goalYear .yearrow").forEach(function(row){
+    var i = Number(row.dataset.i);
+    var base = (g.year && g.year[i]) || { id:uid(), at:0 };
+    var t = row.querySelector(".yr-title");
+    var mm = row.querySelector(".yr-memo");
+    var rng = row.querySelector("[data-rng]");
+    var on = row.querySelector(".yr-st.on");
+    year.push({
+      id: base.id,
+      title: t ? String(t.value || "").slice(0,120) : "",
+      status: on ? on.dataset.st : "plan",
+      progress: rng ? goalProgressOf(rng.value) : 0,
+      memo: mm ? String(mm.value || "").slice(0,300) : "",
+      at: base.at || 0
+    });
+  });
+  if (document.querySelectorAll("#goalYear .yearrow").length || (g.year && g.year.length)) g.year = year;
+  return g;
+}
+function addGoalYear(){
+  goalDraft = readGoalsSheet();
+  if ((goalDraft.year || []).length >= GOAL_MAX_YEAR){ toast("실행 항목은 " + GOAL_MAX_YEAR + "개까지 담을 수 있어요"); return; }
+  goalDraft.year = goalDraft.year || [];
+  goalDraft.year.push({ id:uid(), title:"", status:"plan", progress:0, memo:"", at:0 });
+  renderGoalsSheet();
+  var titles = document.querySelectorAll("#goalYear .yr-title");
+  var last = titles[titles.length - 1];
+  if (last) last.focus();
+}
+function saveGoalsSheet(){
+  var next = readGoalsSheet();
+  var g = goalsOf(), now = Date.now();
+  var stepsChanged = JSON.stringify(next.steps) !== JSON.stringify(g.steps);
+  var yearKey = function(list){ return JSON.stringify((list || []).map(function(r){ return [r.id, r.title, r.status, r.progress, r.memo]; })); };
+  var yearChanged = yearKey(next.year) !== yearKey(g.year);
+  if (!stepsChanged && !yearChanged){ closeSheets(); render(); toast("목표는 그대로예요"); return; }
+  var oldMap = {};
+  (g.year || []).forEach(function(r){ oldMap[r.id] = r; });
+  if (stepsChanged){ g.steps = next.steps; g.stepsAt = now; }
+  if (yearChanged){
+    g.year = next.year.map(function(r){
+      var prev = oldMap[r.id];
+      var changed = !prev || prev.title !== r.title || prev.status !== r.status || prev.progress !== r.progress || prev.memo !== r.memo;
+      return { id:r.id, title:r.title, status:r.status, progress:r.progress, memo:r.memo, at: changed ? now : (prev.at || 0) };
+    });
+    g.yearAt = now;
+  }
+  goalDraft = null;
+  commitGoals("목표를 저장했어요");
+  closeSheets();
 }
 
 /* ══════════════════════════════════════════════════════════════
@@ -1985,8 +2560,8 @@ function addMemo(raw){
   var hz = horizonRule(it);
   var bits = [];
   if (pics.length) bits.push("사진 " + pics.length + "장");
-  if (text) bits.push(it.tags.length ? it.tags.map(function(t){return "#"+t;}).join(" ") : "분류 없음");
-  toast("담았어요 · " + bits.join(" · ") + (hz ? " · " + hz.label + " 볼 메모" : "") + (starOf(it) ? " · ⭐ 중요" : ""));
+  if (text && it.tags.length) bits.push(it.tags.map(function(t){return "#"+t;}).join(" "));
+  toast("담았어요" + (bits.length ? " · " + bits.join(" · ") : "") + (hz ? " · " + hz.label + " 볼 메모" : "") + (starOf(it) ? " · ⭐ 중요" : ""));
   clearDraft();
 }
 
@@ -2236,9 +2811,10 @@ function openSheet(el){
 }
 function closeSheets(){
   document.getElementById("scrim").classList.remove("open");
-  ["editSheet","helpSheet","copySheet","tagsSheet","keysSheet","mergeSheet"].forEach(function(id){ document.getElementById(id).classList.remove("open"); });
+  ["editSheet","helpSheet","copySheet","tagsSheet","keysSheet","mergeSheet","goalSheet"].forEach(function(id){ document.getElementById(id).classList.remove("open"); });
   scCapture = null;
   pendingMerge = null;               // 닫으면 확인만 취소 — 입력창 내용은 그대로 둔다
+  goalDraft = null;                  // 목표 시트는 저장을 눌렀을 때만 반영한다
   document.body.classList.remove("sheet-open");
   syncPageScrollLock();
   editingId = null; pendingDelete = 0;
@@ -2258,6 +2834,7 @@ function openEdit(id){
   renderEditTags();
   renderEditHorizon();
   renderEditStar();
+  renderEditChecks();
   syncSheetPin();
   var del = document.getElementById("delBtn");
   del.classList.remove("confirm"); del.innerHTML = "🗑 삭제";
@@ -3130,8 +3707,13 @@ function bind(){
     e.preventDefault();
     submitMemo(inputEl.value);
   });
-  inputEl.addEventListener("input", function(){ autoGrow(inputEl); setSendState(); updateHint(); });
+  inputEl.addEventListener("input", function(){
+    autoCheckbox(inputEl);
+    autoGrow(inputEl); setSendState(); updateHint();
+  });
   inputEl.addEventListener("keydown", function(e){
+    if (swallowCloseBracket(inputEl, e)) return;
+    if (listEnter(inputEl, e)) return;              // '1. ' → Enter → '2. '
     if (e.key === "Enter" && !e.shiftKey && !e.isComposing){
       e.preventDefault();
       if (inputEl.value.trim() || draftImages.length) submitMemo(inputEl.value);
@@ -3226,12 +3808,67 @@ function bind(){
     if (actBtn && actBtn.dataset.act === "done"){ toggleDone(id); return; }
     if (actBtn && actBtn.dataset.act === "star"){ toggleStar(id); return; }
     if (actBtn && actBtn.dataset.act === "horizon"){ cycleHorizon(id); return; }
+    if (actBtn && actBtn.dataset.act === "chk"){ toggleCheckLine(id, parseInt(actBtn.dataset.line, 10)); return; }
     if (actBtn && actBtn.dataset.act === "img"){
       var pic = findItem(id);
       openLightbox(pic ? imagesOf(pic) : [], parseInt(actBtn.dataset.i, 10));
       return;
     }
     openEdit(id);
+  });
+
+  // 이번 주 한 문장 · Now or Never 배너
+  document.getElementById("weekView").addEventListener("click", openWeekEdit);
+  document.getElementById("weekForm").addEventListener("submit", function(e){
+    e.preventDefault();
+    saveWeek(document.getElementById("weekInput").value);
+  });
+  document.getElementById("weekClear").addEventListener("click", function(){ saveWeek(""); });
+  document.getElementById("weekInput").addEventListener("input", function(e){
+    var clr = document.getElementById("weekClear"); if (clr) clr.hidden = !e.target.value;
+  });
+  document.getElementById("weekInput").addEventListener("keydown", function(e){
+    if (e.key === "Escape"){ e.stopPropagation(); closeWeekEdit(); renderWeekBar(); }
+  });
+  document.getElementById("weekInput").addEventListener("blur", function(e){
+    // 바로 닫으면 '✕ 지우기' 클릭이 사라진 버튼으로 날아간다 — 한 박자 뒤에 저장한다
+    var v = e.target.value;
+    setTimeout(function(){ if (weekEditing) saveWeek(v); }, 140);
+  });
+  document.getElementById("nowBar").addEventListener("click", function(e){
+    var b = e.target.closest("[data-now]"); if (!b) return;
+    var list = overdueItems(); if (!list.length){ renderNowBar(); return; }
+    if (b.dataset.now === "done") toggleDone(list[0].id);
+    else openEdit(list[0].id);
+  });
+
+  // 🎯 목표
+  document.getElementById("goalBtn").addEventListener("click", openGoals);
+  document.getElementById("goalClose").addEventListener("click", closeSheets);
+  document.getElementById("goalSave").addEventListener("click", saveGoalsSheet);
+  document.getElementById("goalAddYear").addEventListener("click", addGoalYear);
+  document.getElementById("goalYear").addEventListener("click", function(e){
+    var del = e.target.closest("[data-del]");
+    if (del){
+      goalDraft = readGoalsSheet();
+      goalDraft.year.splice(parseInt(del.dataset.del, 10), 1);
+      renderGoalsSheet();
+      return;
+    }
+    var st = e.target.closest(".yr-st");
+    if (st){
+      goalDraft = readGoalsSheet();
+      var row = goalDraft.year[parseInt(st.dataset.i, 10)];
+      if (!row) return;
+      row.status = st.dataset.st;
+      if (row.status === "done") row.progress = 100;
+      renderGoalsSheet();
+    }
+  });
+  document.getElementById("goalYear").addEventListener("input", function(e){
+    var rng = e.target.closest("[data-rng]"); if (!rng) return;
+    var pct = document.getElementById("yrPct" + rng.dataset.rng);
+    if (pct) pct.textContent = goalProgressOf(rng.value) + "%";
   });
 
   // 검색
@@ -3293,7 +3930,19 @@ function bind(){
   document.getElementById("copyClose").addEventListener("click", closeSheets);
 
   // 편집 시트
-  document.getElementById("editText").addEventListener("input", function(e){ autoGrow(e.target); });
+  document.getElementById("editText").addEventListener("input", function(e){
+    autoCheckbox(e.target);
+    autoGrow(e.target);
+    renderEditChecks();
+  });
+  document.getElementById("editText").addEventListener("keydown", function(e){
+    if (swallowCloseBracket(e.target, e)) return;
+    if (listEnter(e.target, e)) return;
+  });
+  document.getElementById("editChecks").addEventListener("click", function(e){
+    var b = e.target.closest("[data-echk]"); if (!b) return;
+    toggleEditCheck(parseInt(b.dataset.echk, 10));
+  });
   document.getElementById("editTags").addEventListener("click", function(e){
     var b = e.target.closest("[data-tag]"); if (!b) return;
     toggleSheetTag(b.dataset.tag);
@@ -3375,6 +4024,7 @@ function bind(){
   // 키보드
   document.addEventListener("keydown", function(e){
     if (e.key === "Escape"){
+      if (weekEditing){ closeWeekEdit(); renderWeekBar(); return; }
       if (document.getElementById("lightbox").classList.contains("open")){ closeLightbox(); return; }
       // 고치기 본문에서는 Esc 한 번은 커서만 빼고, 한 번 더 누르면 닫힌다 (Esc → 1 → ⌘↵ 로도 편하게)
       if (document.getElementById("editSheet").classList.contains("open") && document.activeElement && document.activeElement.id === "editText"){

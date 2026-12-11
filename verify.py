@@ -59,7 +59,7 @@ def run(pw, httpd, storage=None):
     page.goto(f"http://127.0.0.1:{PORT}/index.html", wait_until="networkidle")
     page.wait_for_timeout(400)
 
-    check("모바일: 제목 표시", page.title().startswith("메모 인박스"), page.title())
+    check("모바일: 제목 표시", page.title().startswith("성취자 인박스"), page.title())
     check("모바일: 가로 스크롤 없음",
           page.evaluate("document.documentElement.scrollWidth <= window.innerWidth + 1"),
           page.evaluate("document.documentElement.scrollWidth + '/' + window.innerWidth"))
