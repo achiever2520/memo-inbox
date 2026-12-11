@@ -791,6 +791,13 @@ body.tags-open .toast.show{transform:translate(-50%,0)}
   font-size:24px;font-weight:400;line-height:1.1;letter-spacing:0;padding-top:3px;
 }
 @media (max-width:400px){ .brand h1{font-size:22px;padding-top:2px} }
+@media (max-width:380px){
+  .brand h1{font-size:20px}
+  .brand-mark{width:27px;height:27px;border-radius:8px}
+  .top{gap:7px}
+  .top-btn.round{width:34px}
+  #authBtn{width:34px}
+}
 /* 목표 버튼 — 넓은 화면은 🎯 목표, 좁은 화면은 아이콘만 */
 .top-btn.goal{padding:0 11px}
 .top-btn.goal .gl{font-size:13px;font-weight:800;letter-spacing:-.02em}
@@ -798,6 +805,14 @@ body.tags-open .toast.show{transform:translate(-50%,0)}
 @media (max-width:600px){
   .top-btn.goal{width:36px;padding:0;justify-content:center;flex:none}
   .top-btn.goal .gl{display:none}
+}
+
+/* 좁은 화면에서는 계정 버튼이 아이콘만 — 필기체 브랜드가 잘리지 않게 */
+.top-btn .whoi{display:none;font-size:14px;line-height:1}
+@media (max-width:480px){
+  .top-btn .whoi{display:inline}
+  .top-btn .who{display:none}
+  #authBtn{width:38px;padding:0;justify-content:center;flex:none}
 }
 
 /* ── 이번 주 꼭 기억할 한 문장 (얇은 배너) ── */
@@ -951,7 +966,7 @@ body.tags-open .toast.show{transform:translate(-50%,0)}
   <button class="top-btn round" id="helpBtn" aria-label="도움말" title="이렇게 분류해요">?</button>
   <button class="top-btn goal" id="goalBtn" aria-label="목표 — 9단계 목표와 최근 1년 진행상황" title="🎯 9단계 목표 · 최근 1년 진행상황"><span class="gi" aria-hidden="true">🎯</span><span class="gl">목표</span><span class="gdot" id="goalDot" hidden></span></button>
   <button class="top-btn" id="authBtn" title="로그인하면 폰·노트북이 이어져요">
-    <span class="who">로그인</span>
+    <span class="whoi" aria-hidden="true">👤</span><span class="who">로그인</span>
   </button>
 </header>
 

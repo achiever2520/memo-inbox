@@ -123,7 +123,7 @@ git push -u origin main && git push origin main:gh-pages
 **① 브랜드 — `성취자 인박스` + 필기체 워드마크**
 - 헤더 제목·`<title>`·`apple-mobile-web-app-title`·manifest `name`/`short_name`·미니앱 제목을 모두 **성취자 인박스**로 바꿨다.
 - 필기체는 웹폰트를 불러오지 않고 **Nanum Brush Script(OFL)에서 `성취자 인박스` 여섯 글자만 잘라(2.7KB woff) base64로 페이지에 심었다** → 오프라인 미니앱에서도 똑같이 보이고 외부 요청은 0건이다(`@font-face` + `unicode-range`, 이름 `InboxBrush`). 폰트가 없으면 `"Nanum Brush Script" → Gaegu → Pretendard` 순으로 떨어진다.
-- 모바일 헤더는 목표 버튼이 아이콘(🎯)만, 600px부터 `🎯 목표` 글자까지. 390px에서 로그인·☁️가 함께 있어도 가로 넘침 0.
+- 모바일 헤더는 목표 버튼이 아이콘(🎯)만, 600px부터 `🎯 목표` 글자까지. 480px 이하에서는 계정 버튼도 사람 아이콘만이라 **로그인·☁️가 함께 있어도 360~414px에서 필기체 로고가 잘리지 않고 가로 넘침도 0**.
 
 **② 이번 주 꼭 기억할 한 문장**
 - 헤더 아래 **42px 얇은 배너**. 누르면 그 자리에서 입력칸으로 바뀌고 `Enter`/바깥 클릭으로 저장, `Esc`는 취소, `✕`는 지우기.
@@ -157,10 +157,10 @@ git push -u origin main && git push origin main:gh-pages
 - 미니앱은 `memo_inbox_goals` 키에 따로 저장(항목별 키 `memo_inbox_item_*`·`memo_inbox_order`·`memo_inbox_rules`는 그대로).
 
 **검증**
-- `verify_v10.py`: **139/139 PASS**(로컬) — 브랜드·폰트 로드·헤더 높이, 한 문장(입력·Esc·바깥 클릭·✕·새로고침), 목표(9단계·실행 항목·완료=100%·삭제·닫기 무반영·새로고침 유지·데스크톱 560px 중앙), 체크박스(즉시 변환·`]` 삼킴·가운데 `[` 예외·카드 토글 `upd`·시트 토글·예전 메모 보존), 자동 번호(2·3·빠져나오기·저장·시트), Now or Never(2건 판정·미리보기·열기·✓ 완료·숨김·71시간 제외), 미분류 없음, 기기 두 대 병합(한 문장/9단계/1년 항목/체크박스, 메모 4개 유지), 390·414·1280·1440 넘침 0, 로그인 상태 390 헤더, 미니앱(외부 요청 0·체크박스·목표·한 문장 유지).
+- `verify_v10.py`: **142/142 PASS**(로컬) — 브랜드·폰트 로드·헤더 높이, 한 문장(입력·Esc·바깥 클릭·✕·새로고침), 목표(9단계·실행 항목·완료=100%·삭제·닫기 무반영·새로고침 유지·데스크톱 560px 중앙), 체크박스(즉시 변환·`]` 삼킴·가운데 `[` 예외·카드 토글 `upd`·시트 토글·예전 메모 보존), 자동 번호(2·3·빠져나오기·저장·시트), Now or Never(2건 판정·미리보기·열기·✓ 완료·숨김·71시간 제외), 미분류 없음, 기기 두 대 병합(한 문장/9단계/1년 항목/체크박스, 메모 4개 유지), 360·390·414·1280·1440 넘침 0, 로그인 상태 헤더·로고 잘림 없음, 미니앱(외부 요청 0·체크박스·목표·한 문장 유지).
 - 회귀: `verify.py` **28/28**, `verify_tags.py` **40/40**, `verify_horizon.py` **45/45**, `verify_modal.py` **51/51**, `verify_media_keys.py` **96/96**, `verify_sync.py` **33/33**, `verify_miniapp.py` **25/25**, `verify_miniapp_horizon.py` **9/9**, `verify_star_merge.py` **166/166**, `check_kakao.py` **14/14**.
 - `sw.js` 캐시 `memo-inbox-v10`. 미니앱(`61ce26a0-434a-49ce-a7dd-c1be1de3004f`)도 `build_miniapp.py` → `mini-app update`로 같은 화면.
-- 스크린샷: `downloads/v10_mobile.png` · `v10_mobile_top.png` · `v10_mobile_now.png` · `v10_mobile_checks.png` · `v10_mobile_goals_empty.png` · `v10_mobile_goals_filled.png` · `v10_mobile_loggedin.png` · `v10_mobile_414.png` · `v10_macbook.png` · `v10_desktop.png` · `v10_desktop_full.png` · `v10_desktop_goals.png` · `v10_miniapp.png`
+- 스크린샷: `downloads/v10_mobile.png` · `v10_mobile_360.png` · `v10_mobile_dark.png` · `v10_mobile_dark_goals.png` · `v10_mobile_top.png` · `v10_mobile_now.png` · `v10_mobile_checks.png` · `v10_mobile_goals_empty.png` · `v10_mobile_goals_filled.png` · `v10_mobile_loggedin.png` · `v10_mobile_414.png` · `v10_macbook.png` · `v10_desktop.png` · `v10_desktop_full.png` · `v10_desktop_goals.png` · `v10_miniapp.png`
 
 ```bash
 LD_LIBRARY_PATH=/workspace/libs/root/usr/lib/x86_64-linux-gnu:/workspace/libs/root/lib/x86_64-linux-gnu \\

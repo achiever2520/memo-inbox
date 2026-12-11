@@ -697,7 +697,7 @@ def sync_section(browser):
 # ══════════════════════ 9. 레이아웃 · 스크린샷 ══════════════════════
 def layout_section(browser):
     errs = []
-    for w, h, name in [(390, 844, "v10_mobile.png"), (414, 896, "v10_mobile_414.png"),
+    for w, h, name in [(360, 800, "v10_mobile_360.png"), (390, 844, "v10_mobile.png"), (414, 896, "v10_mobile_414.png"),
                        (1280, 800, "v10_macbook.png"), (1440, 900, "v10_desktop_full.png")]:
         ctx = mobile_ctx(browser, w, h) if w < 720 else browser.new_context(
             viewport={"width": w, "height": h}, locale="ko-KR", timezone_id="Asia/Seoul")
@@ -727,6 +727,8 @@ def layout_section(browser):
           p.evaluate("() => document.documentElement.scrollWidth") <= 390,
           p.evaluate("() => [document.documentElement.scrollWidth, innerWidth]"))
     check("390px: 로그인 상태에서 ☁️ 보임", not p.evaluate("() => document.getElementById('syncPill').hidden"))
+    check("390px: 로그인 상태에서도 필기체 로고가 잘리지 않음",
+          p.evaluate("() => { const h = document.querySelector('.brand h1'); return h.scrollWidth <= h.clientWidth + 1; }"))
     p.screenshot(path=os.path.join(OUT, "v10_mobile_loggedin.png"))
     err_check(errs, "레이아웃")
 
