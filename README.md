@@ -97,7 +97,7 @@ create policy "own memo update" on public.memo_inbox for update using (auth.uid(
 
 ## 배포 (GitHub Pages / Vercel 등 정적 호스팅)
 
-**라이브**: https://achiever2520.github.io/memo-inbox/ — 저장소 `achiever2520/memo-inbox`(public), `main`·`gh-pages` 두 브랜치에 같은 내용이 올라가 있고 Pages는 `gh-pages` 루트를 서빙한다(2026-12-12 v11 완료 [되돌리기]·`✓ 완료됨` / 2026-12-11 v10 성취자 인박스 / 2026-12-09 메모칸 확대·시점 탭 바 분리 `840e5d5` / 같은 날 사진·단축키·여백 `5a5e5ee`·`1369aec` / 꼬리표 관리 / 넓은 화면 중앙 모달 `c28f8f9` / 그 전 2026-12-08 기기 간 동기화 수정 `2cb602e`).
+**라이브**: https://achiever2520.github.io/memo-inbox/ — 저장소 `achiever2520/memo-inbox`(public), `main`·`gh-pages` 두 브랜치에 같은 내용이 올라가 있고 Pages는 `gh-pages` 루트를 서빙한다(2026-12-12 v11 완료 [되돌리기]·`✓ 완료됨` `72a6123` / 2026-12-11 v10 성취자 인박스 / 2026-12-09 메모칸 확대·시점 탭 바 분리 `840e5d5` / 같은 날 사진·단축키·여백 `5a5e5ee`·`1369aec` / 꼬리표 관리 / 넓은 화면 중앙 모달 `c28f8f9` / 그 전 2026-12-08 기기 간 동기화 수정 `2cb602e`).
 
 **폰트**: 헤더 워드마크는 [Nanum Brush Script](https://fonts.google.com/specimen/Nanum+Brush+Script)(SIL Open Font License 1.1)에서 `성취자 인박스` 여섯 글자만 `pyftsubset`으로 잘라(base64 woff) `index.html`의 `@font-face`에 심었다. 글자를 더 쓰려면:
 
@@ -142,6 +142,7 @@ git push -u origin main && git push origin main:gh-pages
 - 새 `verify_undo_done.py`: **87/87 PASS**(로컬) — 토스트 문구·버튼·pointer-events·손가락 크기(67×31px)·2.6초 생존·4.5초 후 소멸·누르면 원복·`upd` 갱신·버튼 제거, Now or Never 배너 복귀, 완료 칩(개수·aria-pressed·36px)·끝낸 2건만·d1/d2 판별·흐림 0.86·카드에서 되살리기·칩 개수 감소·새로고침 유지·‘할일’ 조합·전체 복귀·빈 화면 안내·0개 표시, 데이터 보존 17항목, 360/390/414/1280/1440 넘침 0(토스트 뜬 상태 포함), 미니앱 동일 동작.
 - 회귀: `verify_v10.py` **142/142**, `verify.py` **28/28**, `verify_tags.py` **40/40**, `verify_horizon.py` **45/45**, `verify_modal.py` **51/51**, `verify_media_keys.py` **96/96**, `verify_sync.py` **33/33**(sw 캐시 `v11` 확인으로 수정), `verify_miniapp.py` **25/25**, `verify_miniapp_horizon.py` **9/9**, `verify_star_merge.py` **166/166**, `check_kakao.py` **14/14**.
 - `sw.js` 캐시 `memo-inbox-v11`. 미니앱(`61ce26a0-434a-49ce-a7dd-c1be1de3004f`)도 `build_miniapp.py` → `mini-app update`로 같은 화면.
+- 배포 커밋 `72a6123` — `main`·`gh-pages` 동일. 라이브 검증: `verify_undo_done.py` **87/87**, `verify_v10.py` **142/142**, `verify_sync.py` **33/33**, `verify_live.py` **38/38**.
 - 스크린샷: `downloads/v11_undo_toast.png` · `v11_done_filter.png` · `v11_done_filter_mobile_toast.png` · `v11_miniapp_done.png`
 
 ```bash
