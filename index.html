@@ -73,6 +73,15 @@ button{cursor:pointer;border:0;background:none;padding:0}
 input,textarea{border:0;background:none;outline:none}
 ::selection{background:var(--accent-weak);color:var(--text)}
 .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+/* iOS 가상 키보드 프록시 — 화면 안에 늘 있는 2px 입력칸.
+   iOS WebKit은 화면 밖(translateY)이나 숨긴 입력칸에 포커스를 주면 가상 키보드를 올리지 않는다.
+   그래서 FAB 클릭(사용자 제스처) 동기 콜스택 안에서 이 칸에 먼저 포커스해 키보드 세션을 열고
+   실제 입력칸으로 넘긴다. display:none·visibility:hidden이면 포커스가 가지 않으므로 opacity로만 숨긴다. */
+#iosFocusProxy{
+  position:fixed;top:0;left:0;width:2px;height:2px;min-height:0;max-height:2px;margin:0;padding:0;border:0;
+  opacity:.001;font-size:16px;line-height:1;color:transparent;background:transparent;caret-color:transparent;
+  pointer-events:none;resize:none;z-index:0;-webkit-user-select:none;user-select:none;
+}
 
 /* ── 가로 넘침 방지: 어떤 요소도 화면 폭을 넘겨 페이지를 밀지 않게 ── */
 img,svg,video,canvas{max-width:100%}
@@ -395,6 +404,10 @@ body.lb-open{overflow:hidden}
   overscroll-behavior:contain;
 }
 .sheet.open{transform:translateY(0)}
+/* 즉시 열기(.instant) — 첫 프레임부터 애니메이션 없이 화면 안(= 포커스가 가는 상태)에 놓는다.
+   iOS는 화면 밖에 있는 입력칸에 포커스를 주면 키보드를 올리지 않으므로, 열자마자 포커스를 넘기려면 필요하다. */
+.sheet.instant{transition:none !important;transform:translateY(0)}
+#quickSheet.instant{transform:translateY(0)}
 /* 넓은 화면(데스크톱·맥북): 하단 바텀시트 대신 화면 정중앙의 세로 직사각형 모달 카드 */
 @media (min-width:720px){
   .sheet{
@@ -419,6 +432,8 @@ body.lb-open{overflow:hidden}
     background:var(--surface);border-radius:0 0 22px 22px;
     box-shadow:0 -14px 16px -14px rgba(0,0,0,.16);
   }
+  /* 넓은 화면의 닫힌 시트는 visibility:hidden — 즉시 열 때는 바로 보이는 상태로 */
+  .sheet.instant{transform:translate(-50%,-50%) scale(1) translateY(0);opacity:1;visibility:visible;pointer-events:auto}
 }
 .sheet .grab{width:38px;height:4px;border-radius:99px;background:var(--surface3);margin:6px auto 12px}
 .sheet h2{font-size:17px;font-weight:800;margin:0 0 2px;letter-spacing:-.03em}
@@ -1033,6 +1048,9 @@ body.sheet-open .fab{opacity:0;pointer-events:none;transform:scale(.9)}
 </style>
 </head>
 <body>
+
+<!-- iOS 키보드 프록시 — 화면 안에 늘 있는 2px 입력칸. FAB를 누른 그 제스처 안에서 키보드를 열기 위한 것 -->
+<textarea id="iosFocusProxy" aria-hidden="true" tabindex="-1" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"></textarea>
 
 <header class="top">
   <div class="brand">
@@ -2988,9 +3006,10 @@ function syncSheetViewport(){
   if (es){ es.style.setProperty("--vv-h", h + "px"); es.style.setProperty("--vv-kb", kb + "px"); }
 }
 
-function openSheet(el){
+function openSheet(el, instant){
   document.getElementById("scrim").classList.add("open");
   el.classList.add("open");
+  if (instant) el.classList.add("instant");   // 첫 프레임부터 애니메이션 없이 화면 안에
   document.body.classList.add("sheet-open");
   syncPageScrollLock();
   syncSheetViewport();
@@ -3007,6 +3026,7 @@ function closeSheets(){
   fileTarget = "draft";
   tagEditKey = null; pendingTagDelete = null;
   document.body.classList.remove("tags-open");
+  dropSheetFocus();                  // 시트를 닫으면 포커스(키보드)도 함께 정리
 }
 
 /* ── 우측 하단 FAB · 바로 쓰기 ──
@@ -3031,21 +3051,69 @@ function updateQuickHint(){
   }
 }
 
+/* ── iOS 가상 키보드: 사용자 제스처 안에서 '지금' 입력칸에 포커스 ──
+   iOS WebKit은 ① 화면 밖에 있거나(translateY) ② 숨겨진(display:none·visibility:hidden) 입력칸에
+   포커스를 주면 가상 키보드를 올리지 않고, 사용자 제스처 밖(setTimeout)의 focus도 무시한다.
+   그래서 열기 버튼을 누른 그 동기 콜스택 안에서
+   ① 늘 화면 안에 있는 2px 프록시(#iosFocusProxy)에 포커스해 키보드 세션을 열고
+   ② 시트를 애니메이션 없이(.instant) 첫 프레임부터 화면 안에 놓은 뒤
+   ③ void ta.offsetHeight로 강제 동기 리플로우하고
+   ④ 같은 콜스택에서 실제 입력칸으로 포커스를 넘긴다.
+   프록시는 ta로 포커스가 옮겨간 뒤에도 그대로 두고(먼저 blur하면 iOS가 키보드를 내린다),
+   시트를 닫을 때 dropSheetFocus()로 정리한다. */
+var kbTargetId = null;
+function iosKbProxy(){
+  var p = document.getElementById("iosFocusProxy");
+  if (!p) return null;
+  try { p.focus({ preventScroll: true }); } catch(e){ try { p.focus(); } catch(_e){} }
+  return p;
+}
+function focusNow(id){
+  var t = document.getElementById(id || kbTargetId);
+  if (!t) return false;
+  try { t.focus({ preventScroll: true }); } catch(e){ try { t.focus(); } catch(_e){ return false; } }
+  return document.activeElement === t;
+}
+function revealInstant(el){
+  if (!el) return;
+  el.classList.add("instant");
+  void el.offsetHeight;              // 강제 동기 리플로우 — 첫 프레임부터 화면 안
+}
+function settleInstant(el){
+  if (!el) return;
+  requestAnimationFrame(function(){
+    requestAnimationFrame(function(){ el.classList.remove("instant"); });
+  });
+}
+function dropSheetFocus(){
+  var a = document.activeElement;
+  if (!a || a === document.body) return;
+  if (a.id === "iosFocusProxy"){ try { a.blur(); } catch(e){} return; }
+  try { if (a.closest && a.closest(".sheet")) a.blur(); } catch(e){}
+}
+
 function openQuickWrite(){
   var ta = document.getElementById("quickText");
   if (!ta) return;
+  var sheet = document.getElementById("quickSheet");
+  kbTargetId = "quickText";
+  iosKbProxy();                     // ① 제스처 안에서 키보드 세션 열기
   ta.value = "";
   ta.style.height = "";
   delete ta.dataset.ag; delete ta.dataset.mh;
   autoGrow(ta);
   updateQuickHint();
-  openSheet(document.getElementById("quickSheet"));
-  // iOS는 사용자 제스처 안에서 focus해야 키보드가 올라온다
-  try { ta.focus({ preventScroll: true }); } catch(e){ ta.focus(); }
+  openSheet(sheet, true);           // ② 시트 열기 + 즉시 화면 안
+  revealInstant(sheet);
+  void ta.offsetHeight;             // ③ 강제 동기 리플로우
+  focusNow("quickText");            // ④ 같은 동기 콜스택에서 실제 입력칸으로
+  settleInstant(sheet);
+  // 레이아웃·visualViewport가 늦게 잡히는 경우를 위한 한 번의 재시도
   setTimeout(function(){
-    if (!document.getElementById("quickSheet").classList.contains("open")) return;
-    try { ta.focus({ preventScroll: true }); } catch(e){ ta.focus(); }
-  }, 230);
+    if (!sheet.classList.contains("open")) return;
+    if (document.activeElement === ta) return;
+    focusNow("quickText");
+  }, 250);
 }
 
 function submitQuickWrite(){
@@ -3956,6 +4024,15 @@ function bind(){
 
   // 우측 하단 글쓰기 FAB · 바로 쓰기
   document.getElementById("fabWrite").addEventListener("click", openQuickWrite);
+  // 프록시에 글자가 들어오면 = 포커스 넘기기가 늦은 경우 — 그 글자를 실제 입력칸으로 옮기고 다시 포커스
+  var proxy = document.getElementById("iosFocusProxy");
+  if (proxy) proxy.addEventListener("input", function(){
+    var v = proxy.value; proxy.value = "";
+    var t = kbTargetId ? document.getElementById(kbTargetId) : null;
+    if (!t) return;
+    if (v){ t.value += v; t.dispatchEvent(new Event("input", { bubbles: true })); }
+    focusNow(kbTargetId);
+  });
   document.getElementById("quickSave").addEventListener("click", submitQuickWrite);
   document.getElementById("quickSaveTop").addEventListener("click", submitQuickWrite);
   document.getElementById("quickClose").addEventListener("click", function(){ closeSheets(); });

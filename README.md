@@ -29,7 +29,7 @@
 | 사진 | 복사한 사진을 입력창·고치기 본문에 **Ctrl/⌘+V**로 붙이거나 🖼 버튼·드래그앤드롭으로 담기. 긴 변 1000px·품질 0.78(WebP 우선)로 자동 압축해 메모당 4장까지(장당 data URL 15만 자 이내). 입력 중 썸네일·`×` 빼기, 카드에 썸네일, 누르면 확대 보기(여러 장이면 ‹ ›), **사진만 담아도 저장** |
 | 단축키 | **⌥(Option)+1~4** 시점(내일·일주일·한 달·5년 뒤) · **⌥0** 해제 · 고치기에서 **⌥P** 고정, **⌘/Ctrl+Enter** 바로 저장. 입력칸 밖에서는 숫자 1~4·0. 헤더 **⌨**(넓은 화면)에서 단축키를 직접 바꾸고 기본값으로 되돌리기 — 설정은 메모 데이터와 분리된 `memo_inbox_shortcuts_v1`에 저장 |
 | 검색 | 헤더 🔍 또는 `/` 키. 본문·꼬리표 동시 검색 |
-| 바로 쓰기 (FAB) | 화면 **오른쪽 아래 동그란 연필 버튼**(56px, `env(safe-area-inset-bottom)` 반영). **어느 스크롤 위치·검색 중·시점 필터 상태**에서든 누르면 **바로 쓰기 시트**가 열리고 입력창에 **즉시 커서**가 간다(`Enter` 저장 · `Shift+Enter` 줄바꿈 · `Esc`/닫기). 담기 전에 어떤 꼬리표로 담길지 상단 입력창과 같은 규칙으로 미리 보여 주고, 저장은 같은 `addMemo()` 경로를 쓴다. **상단 입력창에 쓰던 글·사진·⭐·시점은 그대로 남는다.** 시트가 열린 동안 FAB는 숨고, 모바일은 **화면 위쪽 둥근 카드**(iOS 키보드가 올라와도 입력칸·꼬리표·버튼이 다 보이게 `visualViewport` 높이·offsetTop에 맞춤), 데스크톱은 화면 가운데 모달. 헤더 오른쪽 위 **파란 원형 ✓**를 누르면 스크롤 없이 바로 담고 닫는다 |
+| 바로 쓰기 (FAB) | 화면 **오른쪽 아래 동그란 연필 버튼**(56px, `env(safe-area-inset-bottom)` 반영). **어느 스크롤 위치·검색 중·시점 필터 상태**에서든 누르면 **바로 쓰기 시트**가 열리고 입력창에 **즉시 커서**가 간다 — iOS는 화면 안 2px 프록시(`#iosFocusProxy`)로 사용자 제스처 안에서 키보드 세션을 열고, 시트를 애니메이션 없이 화면 안에 놓은 뒤(강제 리플로우) 같은 동기 콜스택에서 입력칸으로 포커스를 넘겨 **키보드가 곧바로 올라온다**(`Enter` 저장 · `Shift+Enter` 줄바꿈 · `Esc`/닫기). 담기 전에 어떤 꼬리표로 담길지 상단 입력창과 같은 규칙으로 미리 보여 주고, 저장은 같은 `addMemo()` 경로를 쓴다. **상단 입력창에 쓰던 글·사진·⭐·시점은 그대로 남는다.** 시트가 열린 동안 FAB는 숨고, 모바일은 **화면 위쪽 둥근 카드**(iOS 키보드가 올라와도 입력칸·꼬리표·버튼이 다 보이게 `visualViewport` 높이·offsetTop에 맞춤), 데스크톱은 화면 가운데 모달. 헤더 오른쪽 위 **파란 원형 ✓**를 누르면 스크롤 없이 바로 담고 닫는다 |
 | 동기화 | Supabase 로그인 — **카카오로 1초 시작**(`#FEE500`, OAuth) 또는 이메일 로그인. 기기 간 항목 단위 병합(삭제 기록 포함), **꼬리표 설정(`rules`·`rulesUpdatedAt`)도 함께** 동기화 — 마지막으로 고친 쪽을 따른다. 창을 다시 보면 자동 최신화. 헤더의 **☁️를 누르면 즉시 수동 동기화** |
 | 설치 | `manifest.json` + 서비스 워커 → 아이폰·안드로이드 홈 화면, PC 크롬 앱 설치 |
 | 테마 | 라이트/다크 자동, 390px 폰 1단 · 1024px 이상 2단(입력+필터 / 타임라인) 반응형 |
@@ -55,6 +55,7 @@
 | `verify_v10.py` | v10 검증 — 필기체 브랜드(내장 폰트 실제 로드) · 이번 주 한 문장 · 🎯 목표(9단계·1년 진행률) · `[` 즉시 체크박스/카드 토글 · `1.` 자동 번호 · Now or Never 72시간 배너 · 미분류 UI 없음 · v9 데이터 보존·기기 두 대 병합 · 390/414/1280/1440 넘침 · 미니앱 |
 | `verify_fab.py` | FAB·바로 쓰기 시트 검증 70개 — 390/1280/360에서 56px 원형·우측 하단 고정·가려짐 없음(elementFromPoint), 스크롤·검색 중 열림, 자동 포커스, Enter 저장, **iOS 키보드 390×480·visualViewport(높이 480·offsetTop 30) 시뮬레이션에서 시트·입력칸·꼬리표·담기·상단 ✓ 모두 가시영역 안**, **메모 고치기·바로 쓰기 우측 상단 ✓ 저장(스크롤 없이 즉시 저장·닫힘)**, **메모 고치기 헤더 sticky**, 상단 초안 보존, 새로고침 뒤 메모·꼬리표·목표 보존, 콘솔 오류 0 |
 | `verify_live_v13.py` | 배포 라이브 URL에서 v13 항목 검증 12개 — HTTP 200·sw v13, 390×844 상단 카드·상단 ✓ 저장·헤더 sticky, 390×480 키보드 가시영역, visualViewport 480 mock, 스크린샷 `downloads/memo-inbox-fab/live_*.png` |
+| `verify_ios_keyboard.py` | FAB 클릭 **동기 콜스택**에서 iOS 키보드가 즉시 뜨는지 검증 29개 — 프록시(`#iosFocusProxy`) 스타일·탭 미가로챔, 클릭 핸들러 마지막 시점에 `activeElement === quickText`·시트가 뷰포트 안·`.instant`(transition 0s), 대기 0ms 재확인, iOS visualViewport(480·offsetTop 30) 가시영역, 데스크톱 중앙 모달, 저장·닫기 뒤 포커스 정리·프록시 글자 누수 0, 데이터 보존, 콘솔 에러 0 |
 | `verify_undo_done.py` | 완료 `[되돌리기]` 토스트(4.5초·버튼·upd 갱신·Now or Never ✓) · `✓ 완료됨` 모아보기(개수·필터 조합·카드에서 되살리기·빈 화면 안내) · 기존 메모·꼬리표·목표 100% 보존 · 5해상도 넘침 · 미니앱 |
 | `make_preview.py` | `downloads/memo_inbox_preview.png` 미리보기 생성 |
 | `build_miniapp.py` | 이 페이지에서 피클 미니앱 버전을 생성 |
@@ -120,6 +121,21 @@ git push -u origin main && git push origin main:gh-pages
 ```
 
 배포 후 URL을 폰 사파리에서 열고 **공유 → 홈 화면에 추가**. 아이콘·이름이 잡히고, 열면 앱처럼 전체 화면으로 뜬다.
+
+## 검증 결과 (2026-12-16 — v14: FAB를 누르면 iOS 키보드가 즉시 올라오게)
+
+사은 님 요청: **"FAB(연필) 누르면 키보드가 바로 안 올라와서 한 번 더 눌러야 한다"**.
+
+- **원인**: `#quickSheet`는 닫혀 있을 때 `transform: translateY(-115%)`로 화면 밖에 있고 `transition .26s`가 걸려 있다. 열자마자 `ta.focus()`를 해도 첫 프레임에는 아직 화면 밖이라 iOS WebKit이 가상 키보드 오픈을 거부했고, `setTimeout(..., 230)`은 사용자 제스처 밖이라 역시 키보드를 올리지 못했다.
+- **수정**: `<body>` 맨 앞에 화면 안 고정 2px 투명 입력 프록시 `#iosFocusProxy`(`position:fixed; top:0; left:0; width:2px; height:2px; opacity:.001; font-size:16px; pointer-events:none; tabindex="-1"`)를 두고, `openQuickWrite()`가 클릭 핸들러의 **같은 동기 콜스택**에서 ① 프록시 포커스로 키보드 세션 열기 → ② `openSheet(sheet, true)`로 `.instant`(transition 0s) + `.open`을 붙여 첫 프레임부터 화면 안에 → ③ `void ta.offsetHeight` 강제 동기 리플로우 → ④ `ta.focus({preventScroll:true})`로 실제 입력칸에 포커스 이전, 순서로 동작한다. 230ms `setTimeout` 의존은 제거하고 포커스가 늦게 잡히는 경우만 250ms에 한 번 재시도한다.
+- **안전망**: 프록시에 글자가 들어오면(포커스 이전이 늦은 경우) 그 글자를 `#quickText`로 옮기고 `input` 이벤트를 발생시킨 뒤 다시 포커스를 준다 — 키 입력이 사라지지 않는다.
+- **정리**: `closeSheets()`(= 담기·닫기·Esc·저장 후)에서 `dropSheetFocus()`로 시트 안 포커스·프록시 포커스를 정리해 키보드가 확실히 내려간다. `.instant`는 두 프레임 뒤 제거해 다른 시트의 열림 애니메이션은 그대로다.
+- **데이터 보존**: `memo_inbox_v1` 키·스키마·`addMemo`·`mergeSnapshots`·동기화 로직은 손대지 않았다.
+- `sw.js` 캐시 `memo-inbox-v14`. 미니앱(`61ce26a0-434a-49ce-a7dd-c1be1de3004f`)도 `build_miniapp.py` → `mini-app update` 완료.
+
+**검증**
+- 신규 `verify_ios_keyboard.py` **29/29** — `#fabWrite` 클릭 핸들러의 **동기 콜스택 마지막**(앱 핸들러 뒤에 등록한 리스너로 측정, setTimeout·rAF 이전)에 이미 `document.activeElement.id === 'quickText'`이고 시트가 `rect.top >= 0 && rect.bottom <= innerHeight`·`visibility:visible`·`transition-duration:0s`(=`instant`)임을 확인. 클릭 직후 **대기 0ms**에서도 동일, iOS visualViewport(높이 480·offsetTop 30) 시뮬레이션에서 시트·헤더·입력칸·힌트·닫기·담기·상단 ✓가 30~510px 안, 데스크톱 1280×800 중앙 모달 560px, 저장·닫기 뒤 포커스 잔류 0·프록시 글자 누수 0, 새로고침 뒤 메모 4개·꼬리표·목표 보존, 콘솔 에러 0.
+- 회귀: `verify_fab.py` **70/70**, `verify.py` **28/28**, `verify_v10.py` **142/142**, `verify_star_merge.py` **166/166**, `verify_undo_done.py` **87/87**, `verify_modal.py` **51/51**, `verify_horizon.py` **45/45**, `verify_tags.py` **40/40**, `verify_media_keys.py` **96/96**, `verify_sync.py` **33/33**(sw v14 기대값으로 수정).
 
 ## 검증 결과 (2026-12-16 — v13: 바로 쓰기 상단 카드·iOS 키보드 가림 수정 + 헤더 우측 상단 ✓ 저장)
 

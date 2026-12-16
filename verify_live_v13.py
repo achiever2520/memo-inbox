@@ -92,7 +92,7 @@ def main():
     check("라이브 HTTP 200 · quickSaveTop 포함", status == 200 and "quickSaveTop" in html, status)
     with urllib.request.urlopen(SW + "?t=" + str(os.getpid()), timeout=30) as r:
         sw = r.read().decode("utf-8", "ignore")
-    check("라이브 sw.js 캐시 memo-inbox-v13", "memo-inbox-v13" in sw, sw.split("\n")[1] if sw else "")
+    check("라이브 sw.js 캐시 memo-inbox-v14", "memo-inbox-v14" in sw, sw.split("\n")[1] if sw else "")
 
     with sync_playwright() as pw:
         browser = pw.chromium.launch()
