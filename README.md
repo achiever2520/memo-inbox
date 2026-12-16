@@ -133,7 +133,7 @@ git push -u origin main && git push origin main:gh-pages
 **검증 (전부 로컬 통과)**
 - 신규 `verify_fab.py` **33/33** — FAB 기하(56×56·fixed·우측/하단 8~34px·가려짐 없음) 390/1280/360, 스크롤·검색 중 열림, 자동 포커스, 자동 꼬리표 미리보기가 상단 입력창과 동일, Enter 저장·Esc·닫기, 상단 초안 보존, 새로고침 뒤 메모 6개·고정·완료·이번 주 한 문장·9단계 목표 그대로, 콘솔 오류 0.
 - 회귀: `verify.py` **28/28**, `verify_v10.py` **142/142**, `verify_undo_done.py` **87/87**, `verify_star_merge.py` **166/166**, `verify_modal.py` **51/51**, `verify_tags.py` **40/40**, `verify_horizon.py` **45/45**, `verify_sync.py` **33/33**(sw 캐시 v12 확인으로 수정), `verify_media_keys.py` **96/96**, `verify_miniapp.py` **25/25**, `verify_miniapp_horizon.py` **9/9**.
-- `sw.js` 캐시 `memo-inbox-v12`. 이상 없음. 배포 커밋 `6b1a5e0`(기능) · `b1a67b0`(README) — `main`·`gh-pages` 동일.
+- `sw.js` 캐시 `memo-inbox-v12`. 배포 커밋 `6b1a5e0`(기능) — `main`·`gh-pages` 동일.
 - 미니앱(`mini-apps/memo-inbox/index.html`)도 `build_miniapp.py`로 같은 화면을 다시 만들고 `mini-app update`로 올렸다(저장 값은 그대로).
 - 스크린샷: `downloads/memo-inbox-fab/memo_fab_mobile.png` · `memo_fab_mobile_sheet.png` · `memo_fab_desktop.png` · `memo_fab_desktop_sheet.png`
 
