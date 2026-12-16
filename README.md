@@ -120,6 +120,22 @@ git push -u origin main && git push origin main:gh-pages
 
 배포 후 URL을 폰 사파리에서 열고 **공유 → 홈 화면에 추가**. 아이콘·이름이 잡히고, 열면 앱처럼 전체 화면으로 뜬다.
 
+## 검증 결과 (2026-12-16 — v12: 우측 하단 글쓰기(FAB) · 바로 쓰기 시트)
+
+사은 님 요청: **"우측 하단에 동그라미 글쓰는 버튼 있어서 그거 누르면 바로 글 쓸 수 있게"**.
+
+- **FAB**: 오른쪽 아래 **56px 원형**(`--accent` 파랑, 연필 아이콘), `env(safe-area-inset-bottom)` 반영. 모바일 390·360, 데스크톱 1280, 인박스·대시보드 어느 화면, 맨 아래로 스크롤한 상태, 검색창이 열린 상태에서도 **`elementFromPoint`가 FAB를 잡는다**(가려짐 0).
+- **바로 쓰기 시트**: 누르면 기존 시트 인프라(`openSheet`)로 열리고 **입력창에 즉시 커서**(iOS는 클릭 제스처 안에서 `focus()`, 230ms 뒤 한 번 더). `Enter` 저장 · `Shift+Enter` 줄바꿈 · `Esc`/닫기로 닫힘. 담기 전에 **상단 입력창과 같은 규칙**(`computeTags()`·`tagStyle()`)으로 `#꼬리표` 미리보기가 나온다.
+- **저장 경로**: `addMemo()` 그대로 → `state.items` 스키마·`memo_inbox_v1` 키·`saveLocal()`·`maybeSync()`·`mergeSnapshots()` **한 줄도 바꾸지 않았다**. 시트에서 담은 메모도 상단 입력창에서 담은 메모와 필드가 완전히 같다.
+- **초안 보존**: FAB로 담을 때 상단 입력창에 쓰던 글·붙인 사진·⭐·시점을 잠깐 떼어 두었다가 그대로 되돌린다(검증: `상단에 쓰다 만 글` 유지).
+- 시트가 열린 동안 FAB는 `opacity:0 / pointer-events:none`, 뒤 페이지는 스크롤 잠금. 모바일은 아래에서 올라오는 시트, 데스크톱은 화면 가운데 모달(560px급).
+
+**검증 (전부 로컬 통과)**
+- 신규 `verify_fab.py` **33/33** — FAB 기하(56×56·fixed·우측/하단 8~34px·가려짐 없음) 390/1280/360, 스크롤·검색 중 열림, 자동 포커스, 자동 꼬리표 미리보기가 상단 입력창과 동일, Enter 저장·Esc·닫기, 상단 초안 보존, 새로고침 뒤 메모 6개·고정·완료·이번 주 한 문장·9단계 목표 그대로, 콘솔 오류 0.
+- 회귀: `verify.py` **28/28**, `verify_v10.py` **142/142**, `verify_undo_done.py` **87/87**, `verify_star_merge.py` **166/166**, `verify_modal.py` **51/51**, `verify_tags.py` **40/40**, `verify_horizon.py` **45/45**, `verify_sync.py` **33/33**(sw 캐시 v12 확인으로 수정), `verify_media_keys.py` **96/96**, `verify_miniapp.py` **25/25**, `verify_miniapp_horizon.py` **9/9**.
+- `sw.js` 캐시 `memo-inbox-v12`. 미니앱(`mini-apps/memo-inbox/index.html`)도 `build_miniapp.py`로 같은 화면을 다시 만들었다.
+- 스크린샷: `downloads/memo-inbox-fab/memo_fab_mobile.png` · `memo_fab_mobile_sheet.png` · `memo_fab_desktop.png` · `memo_fab_desktop_sheet.png`
+
 ## 검증 결과 (2026-12-12 — 완료 [되돌리기] 토스트 + `✓ 완료됨` 모아보기)
 
 사은 님이 겪은 문제 그대로: **`Now or Never` 배너나 카드의 ✓를 잘못 누르면 메모가 사라진 것처럼 보이고 되돌릴 방법이 없었다.** 두 가지를 넣었고, **메모 데이터(`state.items`)·꼬리표·목표·Supabase 동기화(`mergeSnapshots`)는 한 줄도 바꾸지 않았다.**
