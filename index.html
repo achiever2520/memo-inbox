@@ -981,6 +981,55 @@ body.sheet-open .fab{opacity:0;pointer-events:none;transform:scale(.9)}
 @media (min-width:720px){ #quickText{min-height:140px} }
 /* 좁은 화면: 토스트가 FAB를 가리지 않게 조금 위로 */
 @media (max-width:719px){ .toast{bottom:calc(84px + var(--safe-b))} }
+
+/* ─────────────────────────  시트 헤더(고정) · 우측 상단 ✓ 저장  ───────────────────────── */
+.sheet-head{
+  position:sticky;top:0;z-index:6;flex:0 0 auto;
+  background:var(--surface);
+  margin:-8px -18px 0;padding:8px 18px 10px;
+  border-radius:24px 24px 0 0;
+}
+@media (min-width:720px){
+  .sheet-head{margin:-22px -24px 0;padding:22px 24px 12px;border-radius:22px 22px 0 0}
+}
+.sheet-head .head-row{display:flex;align-items:flex-start;gap:10px}
+.sheet-head .head-txt{flex:1;min-width:0}
+.sheet-head h2{margin:0 0 2px}
+.sheet-head .sub{margin-bottom:0}
+.head-save{
+  flex:0 0 auto;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;
+  background:var(--accent);color:#fff;box-shadow:0 6px 18px rgba(49,130,246,.3);
+  -webkit-tap-highlight-color:transparent;touch-action:manipulation;
+  transition:transform .1s ease;
+}
+.head-save svg{width:22px;height:22px}
+.head-save:active{transform:scale(.94)}
+.head-save:focus-visible{outline:3px solid rgba(49,130,246,.35);outline-offset:2px}
+
+/* 모바일: 바로 쓰기 시트는 화면 위쪽 카드 — iOS 키보드가 올라와도 입력칸·버튼이 가려지지 않는다 */
+@media (max-width:719px){
+  #quickSheet{
+    --vv-top:0px;--vv-h:100dvh;
+    top:calc(var(--vv-top) + max(12px, env(safe-area-inset-top, 0px)));
+    bottom:auto;left:10px;right:10px;
+    border-radius:20px;
+    padding:6px 16px calc(14px + var(--safe-b));
+    max-height:calc(var(--vv-h) - max(12px, env(safe-area-inset-top, 0px)) - 12px);
+    transform:translateY(-115%);
+    box-shadow:0 18px 44px rgba(16,24,40,.24);
+  }
+  #quickSheet.open{transform:translateY(0)}
+  #quickSheet .grab{display:none}
+  #quickSheet .sheet-head{margin:-6px -16px 0;padding:14px 16px 10px;border-radius:20px 20px 0 0}
+  #quickText{min-height:96px;max-height:120px}
+  /* 메모 고치기: visualViewport 높이에 맞춰 키보드 위까지만 차지 (헤더는 sticky) */
+  #editSheet{
+    --vv-h:100dvh;--vv-kb:0px;
+    max-height:min(90dvh, calc(var(--vv-h) - 12px));
+  }
+  /* 닫힌 시트는 바닥에 붙어 있어 화면 아래로 완전히 빠지고, 열렸을 때만 키보드 높이만큼 위로 */
+  #editSheet.open{bottom:var(--vv-kb);}
+}
 </style>
 </head>
 <body>
@@ -1078,11 +1127,20 @@ body.sheet-open .fab{opacity:0;pointer-events:none;transform:scale(.9)}
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4.2L19.6 8.6a2.1 2.1 0 0 0 0-3L18.4 4.4a2.1 2.1 0 0 0-3 0L4 15.8z"/><path d="m14.6 5.2 4.2 4.2"/></svg>
 </button>
 
-<!-- 바로 쓰기 시트 — 입력창에 바로 커서, Enter로 담기 -->
+<!-- 바로 쓰기 시트 — 입력창에 바로 커서, Enter로 담기 · 헤더 우측 ✓로 바로 저장 -->
 <div class="sheet" id="quickSheet" role="dialog" aria-modal="true" aria-labelledby="quickTitle">
-  <div class="grab"></div>
-  <h2 id="quickTitle">바로 쓰기</h2>
-  <div class="sub">어디 있든 — 지금 떠오른 걸 그대로 던져요</div>
+  <div class="sheet-head">
+    <div class="grab"></div>
+    <div class="head-row">
+      <div class="head-txt">
+        <h2 id="quickTitle">바로 쓰기</h2>
+        <div class="sub">어디 있든 — 지금 떠오른 걸 그대로 던져요</div>
+      </div>
+      <button type="button" class="head-save" id="quickSaveTop" aria-label="저장" title="저장 (Enter)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.6 4.5L19 7.5"/></svg>
+      </button>
+    </div>
+  </div>
   <textarea id="quickText" rows="3" maxlength="2000" placeholder="지금 떠오르는 거, 아무거나 던져요" enterkeyhint="send" aria-label="메모 입력"></textarea>
   <div class="quick-hint" id="quickHint"><span class="kbd">Enter</span> 저장 · 붙이면 <span class="live">알아서 꼬리표</span></div>
   <div class="sheet-actions">
@@ -1093,11 +1151,20 @@ body.sheet-open .fab{opacity:0;pointer-events:none;transform:scale(.9)}
 
 <div class="scrim" id="scrim"></div>
 
-<!-- 메모 편집 시트 -->
+<!-- 메모 편집 시트 — 헤더는 스크롤해도 고정, 우측 상단 ✓로 바로 저장 -->
 <div class="sheet" id="editSheet" role="dialog" aria-modal="true" aria-labelledby="editTitle">
-  <div class="grab"></div>
-  <h2 id="editTitle">메모 고치기</h2>
-  <div class="sub" id="editWhen"></div>
+  <div class="sheet-head">
+    <div class="grab"></div>
+    <div class="head-row">
+      <div class="head-txt">
+        <h2 id="editTitle">메모 고치기</h2>
+        <div class="sub" id="editWhen"></div>
+      </div>
+      <button type="button" class="head-save" id="editSaveTop" aria-label="저장" title="저장 (Ctrl/⌘+Enter)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.6 4.5L19 7.5"/></svg>
+      </button>
+    </div>
+  </div>
   <textarea id="editText" rows="3"></textarea>
   <div class="edit-checks" id="editChecks" hidden></div>
   <div class="media-row">
@@ -2905,11 +2972,28 @@ function syncPageScrollLock(){
   if (open) lockPageScroll(); else unlockPageScroll();
 }
 
+/* iOS 키보드(visualViewport) 대응 — 키보드가 올라오면 보이는 영역(높이·offsetTop)을 시트에 알려 준다.
+   바로 쓰기 시트는 화면 위쪽 카드로, 메모 고치기는 키보드 바로 위까지로 위치·높이를 맞춘다. */
+function syncSheetViewport(){
+  var vv = window.visualViewport;
+  var qs = document.getElementById("quickSheet"), es = document.getElementById("editSheet");
+  if (!vv || window.innerWidth >= 720){
+    [qs, es].forEach(function(el){ if (el){ el.style.removeProperty("--vv-top"); el.style.removeProperty("--vv-h"); el.style.removeProperty("--vv-kb"); } });
+    return;
+  }
+  var h = Math.max(0, Math.round(vv.height));
+  var top = Math.max(0, Math.round(vv.offsetTop));
+  var kb = Math.max(0, Math.round(window.innerHeight - vv.height - vv.offsetTop));
+  if (qs){ qs.style.setProperty("--vv-top", top + "px"); qs.style.setProperty("--vv-h", h + "px"); }
+  if (es){ es.style.setProperty("--vv-h", h + "px"); es.style.setProperty("--vv-kb", kb + "px"); }
+}
+
 function openSheet(el){
   document.getElementById("scrim").classList.add("open");
   el.classList.add("open");
   document.body.classList.add("sheet-open");
   syncPageScrollLock();
+  syncSheetViewport();
 }
 function closeSheets(){
   document.getElementById("scrim").classList.remove("open");
@@ -3009,6 +3093,8 @@ function syncSheetPin(){
     if (k) k.textContent = comboText(shortcuts.save, true);
     save.title = "저장 (" + comboText(shortcuts.save, false) + ")";
   }
+  var saveTop = document.getElementById("editSaveTop");
+  if (saveTop) saveTop.title = "저장 (" + comboText(shortcuts.save, false) + ")";
   var it = findItem(editingId); if (!it) return;
   b.innerHTML = (it.pinned ? "📌 <span>고정 해제</span>" : "📌 <span>고정</span>") + '<span class="keytip">'+esc(scHint("pin"))+'</span>';
   b.title = (it.pinned ? "고정 해제" : "고정") + " (" + comboText(shortcuts.pin, false) + ")";
@@ -3871,7 +3957,15 @@ function bind(){
   // 우측 하단 글쓰기 FAB · 바로 쓰기
   document.getElementById("fabWrite").addEventListener("click", openQuickWrite);
   document.getElementById("quickSave").addEventListener("click", submitQuickWrite);
+  document.getElementById("quickSaveTop").addEventListener("click", submitQuickWrite);
   document.getElementById("quickClose").addEventListener("click", function(){ closeSheets(); });
+  // iOS 키보드가 올라오고 내려올 때 시트 위치·높이를 다시 맞춘다
+  if (window.visualViewport){
+    window.visualViewport.addEventListener("resize", syncSheetViewport);
+    window.visualViewport.addEventListener("scroll", syncSheetViewport);
+  }
+  window.addEventListener("resize", syncSheetViewport);
+  window.addEventListener("orientationchange", function(){ setTimeout(syncSheetViewport, 250); });
   var qta = document.getElementById("quickText");
   qta.addEventListener("input", function(){ autoGrow(qta); updateQuickHint(); });
   qta.addEventListener("keydown", function(e){
@@ -4149,6 +4243,7 @@ function bind(){
     deleteItem(editingId);
   });
   document.getElementById("editSave").addEventListener("click", saveEdit);
+  document.getElementById("editSaveTop").addEventListener("click", saveEdit);
 
   // 인증
   document.getElementById("authBtn").addEventListener("click", function(){
