@@ -956,6 +956,31 @@ body.tags-open .toast.show{transform:translate(-50%,0)}
 .goalempty{font-size:12.5px;color:var(--sub);font-weight:600;padding:8px 2px}
 /* 목표 버튼에 진행률 배지 */
 .top-btn.goal .gdot{display:none;font-size:10px;font-weight:900;color:var(--accent-ink)}
+/* ───────────────────────── 우측 하단 글쓰기 FAB · 바로 쓰기 ───────────────────────── */
+.fab{
+  position:fixed;right:18px;bottom:calc(18px + var(--safe-b));
+  width:56px;height:56px;border-radius:50%;display:grid;place-items:center;
+  background:var(--accent);color:#fff;z-index:70;
+  box-shadow:0 10px 24px rgba(49,130,246,.36),0 2px 6px rgba(16,24,40,.14);
+  transition:transform .14s ease,box-shadow .14s ease,opacity .14s ease;
+  -webkit-tap-highlight-color:transparent;touch-action:manipulation;
+}
+.fab svg{width:24px;height:24px}
+.fab:hover{transform:translateY(-1px);box-shadow:0 14px 28px rgba(49,130,246,.42),0 2px 8px rgba(16,24,40,.16)}
+.fab:active{transform:scale(.94)}
+.fab:focus-visible{outline:3px solid rgba(49,130,246,.35);outline-offset:2px}
+body.sheet-open .fab{opacity:0;pointer-events:none;transform:scale(.9)}
+@media (min-width:720px){ .fab{right:28px;bottom:calc(28px + var(--safe-b))} }
+
+#quickSheet .quick-hint{
+  margin:10px 2px 0;font-size:12.5px;color:var(--sub);font-weight:600;line-height:1.5;min-height:19px;
+}
+#quickSheet .quick-hint .tag{font-weight:800;padding:2px 7px;border-radius:7px;margin:0 1px}
+#quickSheet .quick-hint .live{color:var(--accent-ink);font-weight:800}
+#quickText{min-height:96px}
+@media (min-width:720px){ #quickText{min-height:140px} }
+/* 좁은 화면: 토스트가 FAB를 가리지 않게 조금 위로 */
+@media (max-width:719px){ .toast{bottom:calc(84px + var(--safe-b))} }
 </style>
 </head>
 <body>
@@ -1047,6 +1072,24 @@ body.tags-open .toast.show{transform:translate(-50%,0)}
     <section class="feed" id="feed" aria-live="polite"></section>
   </section>
 </main>
+
+<!-- 우측 하단 글쓰기 버튼 — 어디서나 지금 쓰기 -->
+<button type="button" class="fab" id="fabWrite" aria-label="바로 쓰기 — 새 메모" title="바로 쓰기 (어디서나)">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4.2L19.6 8.6a2.1 2.1 0 0 0 0-3L18.4 4.4a2.1 2.1 0 0 0-3 0L4 15.8z"/><path d="m14.6 5.2 4.2 4.2"/></svg>
+</button>
+
+<!-- 바로 쓰기 시트 — 입력창에 바로 커서, Enter로 담기 -->
+<div class="sheet" id="quickSheet" role="dialog" aria-modal="true" aria-labelledby="quickTitle">
+  <div class="grab"></div>
+  <h2 id="quickTitle">바로 쓰기</h2>
+  <div class="sub">어디 있든 — 지금 떠오른 걸 그대로 던져요</div>
+  <textarea id="quickText" rows="3" maxlength="2000" placeholder="지금 떠오르는 거, 아무거나 던져요" enterkeyhint="send" aria-label="메모 입력"></textarea>
+  <div class="quick-hint" id="quickHint"><span class="kbd">Enter</span> 저장 · 붙이면 <span class="live">알아서 꼬리표</span></div>
+  <div class="sheet-actions">
+    <button type="button" class="btn-ghost" id="quickClose">닫기</button>
+    <button type="button" class="btn-primary" id="quickSave">담기</button>
+  </div>
+</div>
 
 <div class="scrim" id="scrim"></div>
 
@@ -2870,7 +2913,7 @@ function openSheet(el){
 }
 function closeSheets(){
   document.getElementById("scrim").classList.remove("open");
-  ["editSheet","helpSheet","copySheet","tagsSheet","keysSheet","mergeSheet","goalSheet"].forEach(function(id){ document.getElementById(id).classList.remove("open"); });
+  ["editSheet","helpSheet","copySheet","tagsSheet","keysSheet","mergeSheet","goalSheet","quickSheet"].forEach(function(id){ document.getElementById(id).classList.remove("open"); });
   scCapture = null;
   pendingMerge = null;               // 닫으면 확인만 취소 — 입력창 내용은 그대로 둔다
   goalDraft = null;                  // 목표 시트는 저장을 눌렀을 때만 반영한다
@@ -2880,6 +2923,64 @@ function closeSheets(){
   fileTarget = "draft";
   tagEditKey = null; pendingTagDelete = null;
   document.body.classList.remove("tags-open");
+}
+
+/* ── 우측 하단 FAB · 바로 쓰기 ──
+   어느 스크롤 위치·어느 화면에서든 누르면 열리고, 입력창에 바로 커서가 간다.
+   저장은 상단 입력창과 같은 addMemo() 길로 가서 데이터 형식이 갈라지지 않는다.
+   (상단 입력창에 쓰던 글·사진·⭐·시점은 건드리지 않고 그대로 둔다) */
+function updateQuickHint(){
+  var el = document.getElementById("quickHint");
+  var ta = document.getElementById("quickText");
+  if (!el || !ta) return;
+  var v = ta.value.trim();
+  var tags = v ? computeTags(v) : [];
+  if (v && tags.length){
+    el.innerHTML = "이 메모는 " + tags.map(function(t){
+      var st = tagStyle(t);
+      return '<span class="tag" style="color:'+st.color+';background:'+st.bg+'">#'+esc(t)+'</span>';
+    }).join(" ") + " 로 담겨요";
+  } else if (v) {
+    el.innerHTML = "꼬리표 없이 담겨요 · #태그를 직접 써도 돼요";
+  } else {
+    el.innerHTML = '<span class="kbd">Enter</span> 저장 · 붙이면 <span class="live">알아서 꼬리표</span>';
+  }
+}
+
+function openQuickWrite(){
+  var ta = document.getElementById("quickText");
+  if (!ta) return;
+  ta.value = "";
+  ta.style.height = "";
+  delete ta.dataset.ag; delete ta.dataset.mh;
+  autoGrow(ta);
+  updateQuickHint();
+  openSheet(document.getElementById("quickSheet"));
+  // iOS는 사용자 제스처 안에서 focus해야 키보드가 올라온다
+  try { ta.focus({ preventScroll: true }); } catch(e){ ta.focus(); }
+  setTimeout(function(){
+    if (!document.getElementById("quickSheet").classList.contains("open")) return;
+    try { ta.focus({ preventScroll: true }); } catch(e){ ta.focus(); }
+  }, 230);
+}
+
+function submitQuickWrite(){
+  var ta = document.getElementById("quickText");
+  if (!ta) return;
+  var text = ta.value.trim();
+  if (!text){ ta.focus(); return; }
+  var mainVal = inputEl ? inputEl.value : "";
+  var savedImgs = draftImages, savedStar = draftStar, savedHz = draftHorizon;
+  draftImages = []; draftStar = false; draftHorizon = null;   // 퀵 시트는 자기 내용만 담는다
+  addMemo(text);                                              // 저장 → 토스트 → 입력창(초안) 비움
+  draftImages = savedImgs; draftStar = savedStar; draftHorizon = savedHz;
+  if (inputEl){
+    inputEl.value = mainVal;
+    autoGrow(inputEl); setSendState(); updateHint();
+  }
+  paintDraftStar(); renderDraftImgs();
+  ta.value = "";
+  closeSheets();
 }
 
 function openEdit(id){
@@ -3765,6 +3866,16 @@ function bind(){
   document.getElementById("composerForm").addEventListener("submit", function(e){
     e.preventDefault();
     submitMemo(inputEl.value);
+  });
+
+  // 우측 하단 글쓰기 FAB · 바로 쓰기
+  document.getElementById("fabWrite").addEventListener("click", openQuickWrite);
+  document.getElementById("quickSave").addEventListener("click", submitQuickWrite);
+  document.getElementById("quickClose").addEventListener("click", function(){ closeSheets(); });
+  var qta = document.getElementById("quickText");
+  qta.addEventListener("input", function(){ autoGrow(qta); updateQuickHint(); });
+  qta.addEventListener("keydown", function(e){
+    if (e.key === "Enter" && !e.shiftKey && !e.isComposing){ e.preventDefault(); submitQuickWrite(); }
   });
   inputEl.addEventListener("input", function(){
     autoCheckbox(inputEl);
