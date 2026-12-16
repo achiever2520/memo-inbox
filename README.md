@@ -29,12 +29,12 @@
 | 사진 | 복사한 사진을 입력창·고치기 본문에 **Ctrl/⌘+V**로 붙이거나 🖼 버튼·드래그앤드롭으로 담기. 긴 변 1000px·품질 0.78(WebP 우선)로 자동 압축해 메모당 4장까지(장당 data URL 15만 자 이내). 입력 중 썸네일·`×` 빼기, 카드에 썸네일, 누르면 확대 보기(여러 장이면 ‹ ›), **사진만 담아도 저장** |
 | 단축키 | **⌥(Option)+1~4** 시점(내일·일주일·한 달·5년 뒤) · **⌥0** 해제 · 고치기에서 **⌥P** 고정, **⌘/Ctrl+Enter** 바로 저장. 입력칸 밖에서는 숫자 1~4·0. 헤더 **⌨**(넓은 화면)에서 단축키를 직접 바꾸고 기본값으로 되돌리기 — 설정은 메모 데이터와 분리된 `memo_inbox_shortcuts_v1`에 저장 |
 | 검색 | 헤더 🔍 또는 `/` 키. 본문·꼬리표 동시 검색 |
-| 바로 쓰기 (FAB) | 화면 **오른쪽 아래 동그란 연필 버튼**(56px, `env(safe-area-inset-bottom)` 반영). **어느 스크롤 위치·검색 중·시점 필터 상태**에서든 누르면 **바로 쓰기 시트**가 열리고 입력창에 **즉시 커서**가 간다(`Enter` 저장 · `Shift+Enter` 줄바꿈 · `Esc`/닫기). 담기 전에 어떤 꼬리표로 담길지 상단 입력창과 같은 규칙으로 미리 보여 주고, 저장은 같은 `addMemo()` 경로를 쓴다. **상단 입력창에 쓰던 글·사진·⭐·시점은 그대로 남는다.** 시트가 열린 동안 FAB는 숨고, 모바일은 아래에서 올라오는 시트, 데스크톱은 화면 가운데 모달 |
+| 바로 쓰기 (FAB) | 화면 **오른쪽 아래 동그란 연필 버튼**(56px, `env(safe-area-inset-bottom)` 반영). **어느 스크롤 위치·검색 중·시점 필터 상태**에서든 누르면 **바로 쓰기 시트**가 열리고 입력창에 **즉시 커서**가 간다(`Enter` 저장 · `Shift+Enter` 줄바꿈 · `Esc`/닫기). 담기 전에 어떤 꼬리표로 담길지 상단 입력창과 같은 규칙으로 미리 보여 주고, 저장은 같은 `addMemo()` 경로를 쓴다. **상단 입력창에 쓰던 글·사진·⭐·시점은 그대로 남는다.** 시트가 열린 동안 FAB는 숨고, 모바일은 **화면 위쪽 둥근 카드**(iOS 키보드가 올라와도 입력칸·꼬리표·버튼이 다 보이게 `visualViewport` 높이·offsetTop에 맞춤), 데스크톱은 화면 가운데 모달. 헤더 오른쪽 위 **파란 원형 ✓**를 누르면 스크롤 없이 바로 담고 닫는다 |
 | 동기화 | Supabase 로그인 — **카카오로 1초 시작**(`#FEE500`, OAuth) 또는 이메일 로그인. 기기 간 항목 단위 병합(삭제 기록 포함), **꼬리표 설정(`rules`·`rulesUpdatedAt`)도 함께** 동기화 — 마지막으로 고친 쪽을 따른다. 창을 다시 보면 자동 최신화. 헤더의 **☁️를 누르면 즉시 수동 동기화** |
 | 설치 | `manifest.json` + 서비스 워커 → 아이폰·안드로이드 홈 화면, PC 크롬 앱 설치 |
 | 테마 | 라이트/다크 자동, 390px 폰 1단 · 1024px 이상 2단(입력+필터 / 타임라인) 반응형 |
 | 모바일 | 앱 안에서 **확대되지 않습니다**(`user-scalable=no`·`touch-action`·핀치/제스처 차단, 입력칸 16px 이상). 시트·모달이 열리면 **뒤 페이지가 전혀 움직이지 않습니다**(body position:fixed + 스크롤 위치 복원, 스크림·시트 `overscroll-behavior`로 고무줄 차단) |
-| 시트 | 폰은 아래에서 올라오는 바텀시트, 넓은 화면(720px 이상)은 화면 정중앙의 세로 모달 카드(가로 560px, 최대 88vh/820px — 본문 칸은 200px부터 모서리를 끌어 조절) |
+| 시트 | 폰은 아래에서 올라오는 바텀시트, 넓은 화면(720px 이상)은 화면 정중앙의 세로 모달 카드(가로 560px, 최대 88vh/820px — 본문 칸은 200px부터 모서리를 끌어 조절). **메모 고치기·바로 쓰기 시트 헤더는 스크롤해도 고정(sticky)**이고, 헤더 오른쪽 위 **파란 원형 ✓ 저장 버튼**(`aria-label="저장"` — 아래 저장/담기 버튼과 같은 저장 핸들러)으로 꼬리표·시점·중요표시를 고치다 스크롤하지 않고 바로 저장·닫기. 모바일에서 키보드가 올라오면 visualViewport(높이·offsetTop)에 맞춰 시트가 키보드 위 가시영역 안에 머문다 |
 
 ## 파일
 
@@ -53,7 +53,8 @@
 | `verify_media_keys.py` | 사이드바 여백(1440·1280·390) · 사진 붙여넣기/첨부/드래그앤드롭/확대 보기/사진만 저장 · 단축키(⌥1~4·⌥P·⌘↵·입력칸 밖 숫자·Esc 두 번·단축키 바꾸기/새로고침 유지/기본값 복원) 검증 |
 | `verify_modal.py` | 넓은 화면 중앙 모달 검증 — 1440×900에서 편집·꼬리표 관리·도움말·복사 시트가 화면 정중앙 세로 카드(560px, 최대 88vh/820px, 모서리 22px)인지, 편집 본문이 200px 이상·45vh까지 `resize:vertical`인지, 719↔720px 경계, 모바일 390×844 바텀시트 유지, 로그인 모달 중앙 정렬, 닫힌 시트가 클릭을 가로채지 않는지 |
 | `verify_v10.py` | v10 검증 — 필기체 브랜드(내장 폰트 실제 로드) · 이번 주 한 문장 · 🎯 목표(9단계·1년 진행률) · `[` 즉시 체크박스/카드 토글 · `1.` 자동 번호 · Now or Never 72시간 배너 · 미분류 UI 없음 · v9 데이터 보존·기기 두 대 병합 · 390/414/1280/1440 넘침 · 미니앱 |
-| `verify_fab.py` | 우측 하단 FAB·바로 쓰기 시트 검증 33개 — 390/1280/360에서 56px 원형·우측 하단 고정·가려짐 없음(elementFromPoint), 스크롤·검색 중 열림, 자동 포커스, Enter 저장, 상단 초안 보존, 새로고침 뒤 메모·꼬리표·목표 보존, 콘솔 오류 0 |
+| `verify_fab.py` | FAB·바로 쓰기 시트 검증 70개 — 390/1280/360에서 56px 원형·우측 하단 고정·가려짐 없음(elementFromPoint), 스크롤·검색 중 열림, 자동 포커스, Enter 저장, **iOS 키보드 390×480·visualViewport(높이 480·offsetTop 30) 시뮬레이션에서 시트·입력칸·꼬리표·담기·상단 ✓ 모두 가시영역 안**, **메모 고치기·바로 쓰기 우측 상단 ✓ 저장(스크롤 없이 즉시 저장·닫힘)**, **메모 고치기 헤더 sticky**, 상단 초안 보존, 새로고침 뒤 메모·꼬리표·목표 보존, 콘솔 오류 0 |
+| `verify_live_v13.py` | 배포 라이브 URL에서 v13 항목 검증 12개 — HTTP 200·sw v13, 390×844 상단 카드·상단 ✓ 저장·헤더 sticky, 390×480 키보드 가시영역, visualViewport 480 mock, 스크린샷 `downloads/memo-inbox-fab/live_*.png` |
 | `verify_undo_done.py` | 완료 `[되돌리기]` 토스트(4.5초·버튼·upd 갱신·Now or Never ✓) · `✓ 완료됨` 모아보기(개수·필터 조합·카드에서 되살리기·빈 화면 안내) · 기존 메모·꼬리표·목표 100% 보존 · 5해상도 넘침 · 미니앱 |
 | `make_preview.py` | `downloads/memo_inbox_preview.png` 미리보기 생성 |
 | `build_miniapp.py` | 이 페이지에서 피클 미니앱 버전을 생성 |
@@ -99,7 +100,7 @@ create policy "own memo update" on public.memo_inbox for update using (auth.uid(
 
 ## 배포 (GitHub Pages / Vercel 등 정적 호스팅)
 
-**라이브**: https://achiever2520.github.io/memo-inbox/ — 저장소 `achiever2520/memo-inbox`(public), `main`·`gh-pages` 두 브랜치에 같은 내용이 올라가 있고 Pages는 `gh-pages` 루트를 서빙한다(2026-12-12 v11 완료 [되돌리기]·`✓ 완료됨` `72a6123` / 2026-12-11 v10 성취자 인박스 / 2026-12-09 메모칸 확대·시점 탭 바 분리 `840e5d5` / 같은 날 사진·단축키·여백 `5a5e5ee`·`1369aec` / 꼬리표 관리 / 넓은 화면 중앙 모달 `c28f8f9` / 그 전 2026-12-08 기기 간 동기화 수정 `2cb602e`).
+**라이브**: https://achiever2520.github.io/memo-inbox/ — 저장소 `achiever2520/memo-inbox`(public), `main`·`gh-pages` 두 브랜치에 같은 내용이 올라가 있고 Pages는 `gh-pages` 루트를 서빙한다(2026-12-16 v13 iOS 키보드·상단 ✓ 저장 `81d0ca8` / 같은 날 v12 우측 하단 FAB·바로 쓰기 `6b1a5e0` / 2026-12-12 v11 완료 [되돌리기]·`✓ 완료됨` `72a6123` / 2026-12-11 v10 성취자 인박스 / 2026-12-09 메모칸 확대·시점 탭 바 분리 `840e5d5` / 같은 날 사진·단축키·여백 `5a5e5ee`·`1369aec` / 꼬리표 관리 / 넓은 화면 중앙 모달 `c28f8f9` / 그 전 2026-12-08 기기 간 동기화 수정 `2cb602e`).
 
 **폰트**: 헤더 워드마크는 [Nanum Brush Script](https://fonts.google.com/specimen/Nanum+Brush+Script)(SIL Open Font License 1.1)에서 `성취자 인박스` 여섯 글자만 `pyftsubset`으로 잘라(base64 woff) `index.html`의 `@font-face`에 심었다. 글자를 더 쓰려면:
 
@@ -119,6 +120,22 @@ git push -u origin main && git push origin main:gh-pages
 ```
 
 배포 후 URL을 폰 사파리에서 열고 **공유 → 홈 화면에 추가**. 아이콘·이름이 잡히고, 열면 앱처럼 전체 화면으로 뜬다.
+
+## 검증 결과 (2026-12-16 — v13: 바로 쓰기 상단 카드·iOS 키보드 가림 수정 + 헤더 우측 상단 ✓ 저장)
+
+사은 님 요청: **"바로 쓰기 창이 iOS 키보드에 가려진다"** + **"메모 고치기 시트에서 스크롤 내리지 않고 저장할 수 있게 우측 상단에 체크(✓) 저장 버튼"**.
+
+- **모바일 상단 카드**: 720px 미만에서 `#quickSheet`를 바텀시트(`bottom:0`) 대신 화면 위쪽 둥근 카드(`top: calc(var(--vv-top) + max(12px, env(safe-area-inset-top)))`, `left/right:10px`, 모서리 20px)로 띄운다. 입력칸 `#quickText` 높이는 모바일 96~120px(autoGrow 상한 120px).
+- **iOS visualViewport 대응**: `window.visualViewport`의 `height`·`offsetTop`을 읽어 CSS 변수 `--vv-h`·`--vv-top`로 시트에 전달. 바로 쓰기 시트는 `max-height: calc(var(--vv-h) - safe-top - 12px)`로 보이는 영역 안에 머물고, 메모 고치기 시트는 열려 있을 때 `bottom: var(--vv-kb)`(키보드 높이) + `max-height: min(90dvh, var(--vv-h) - 12px)`로 키보드 바로 위까지만 차지한다. `visualViewport resize/scroll`·`window resize`·`orientationchange`마다 다시 맞춘다.
+- **헤더 우측 상단 ✓ 저장**: `메모 고치기`(`#editSaveTop`)와 `바로 쓰기`(`#quickSaveTop`) 시트 헤더 오른쪽 위에 파란 원형 44px ✓ 버튼(`aria-label="저장"`). 각각 기존 `saveEdit`·`submitQuickWrite` 핸들러를 그대로 호출하고, 아래 `닫기`/`담기`·`저장` 버튼도 유지. `메모 고치기` 헤더(`.sheet-head`)는 `position:sticky; top:0`으로 스크롤해도 ✓가 항상 보인다.
+- **데이터 보존**: `memo_inbox_v1` 키·스키마·`mergeSnapshots`·`addMemo`·`saveEdit` 저장 경로는 바꾸지 않았다(화면·배치만 변경).
+- `sw.js` 캐시 `memo-inbox-v13`. 배포 커밋 `81d0ca8` — `main`·`gh-pages` 동일. 미니앱(`61ce26a0-434a-49ce-a7dd-c1be1de3004f`)도 `build_miniapp.py` → `mini-app update` 완료.
+
+**검증 (전부 통과)**
+- `verify_fab.py` **70/70** — 기존 33개 + 키보드 390×480(시트 상단 카드, 헤더·입력창·꼬리표·닫기/담기·상단 ✓ 가시영역 안·elementFromPoint 가림 0, 입력창 96~120px), visualViewport mock(높이 480 → 시트 0~480 안, offsetTop 30 → 30~510 안으로 따라 이동, 480에서 메모 고치기 시트가 0~480 안·헤더 ✓ sticky), 390×844 상단 ✓(바로 쓰기·메모 고치기) 저장·닫힘·데이터 보존, 데스크톱 상단 ✓·sticky.
+- 회귀: `verify.py` **28/28**, `verify_v10.py` **142/142**, `verify_undo_done.py` **87/87**, `verify_star_merge.py` **166/166**, `verify_modal.py` **51/51**, `verify_tags.py` **40/40**, `verify_horizon.py` **45/45**, `verify_sync.py` **33/33**(sw 캐시 v13 확인으로 수정), `verify_media_keys.py` **96/96**, `verify_miniapp.py` **25/25**, `verify_miniapp_horizon.py` **9/9**.
+- 라이브: `verify_live_v13.py` **12/12**, `verify_live.py` **38/38** — HTTP 200·sw v13, 390×844·390×480·visualViewport 480에서 모두 통과.
+- 스크린샷: `downloads/memo-inbox-fab/` — `memo_fab_ios_keyboard_390x480.png` · `memo_fab_ios_vv_edit_390x480.png` · `memo_head_save_quick_mobile.png` · `memo_head_save_edit_sticky_mobile.png` · `live_mobile_390x844.png` · `live_edit_sticky_390x844.png` · `live_keyboard_390x480.png` · `live_vv_mock_390x480.png`
 
 ## 검증 결과 (2026-12-16 — v12: 우측 하단 글쓰기(FAB) · 바로 쓰기 시트)
 
