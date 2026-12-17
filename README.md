@@ -107,7 +107,7 @@ create policy "own memo update" on public.memo_inbox for update using (auth.uid(
 
 ## 배포 (GitHub Pages / Vercel 등 정적 호스팅)
 
-**라이브**: https://achiever2520.github.io/memo-inbox/ — 저장소 `achiever2520/memo-inbox`(public), `main`·`gh-pages` 두 브랜치에 같은 내용이 올라가 있고 Pages는 `gh-pages` 루트를 서빙한다(2026-12-17 v15 user_metadata 저장 제거·테이블 전용 / 2026-12-16 v13 iOS 키보드·상단 ✓ 저장 `81d0ca8` / 같은 날 v12 우측 하단 FAB·바로 쓰기 `6b1a5e0` / 2026-12-12 v11 완료 [되돌리기]·`✓ 완료됨` `72a6123` / 2026-12-11 v10 성취자 인박스 / 2026-12-09 메모칸 확대·시점 탭 바 분리 `840e5d5` / 같은 날 사진·단축키·여백 `5a5e5ee`·`1369aec` / 꼬리표 관리 / 넓은 화면 중앙 모달 `c28f8f9` / 그 전 2026-12-08 기기 간 동기화 수정 `2cb602e`).
+**라이브**: https://achiever2520.github.io/memo-inbox/ — 저장소 `achiever2520/memo-inbox`(public), `main`·`gh-pages` 두 브랜치에 같은 내용이 올라가 있고 Pages는 `gh-pages` 루트를 서빙한다(2026-12-17 v16 광고성 정보 수신 동의 체크·DB 저장·💬 카톡 채널 버튼 `2dabb7f` / 같은 날 v15 user_metadata 저장 제거·테이블 전용 / 2026-12-16 v13 iOS 키보드·상단 ✓ 저장 `81d0ca8` / 같은 날 v12 우측 하단 FAB·바로 쓰기 `6b1a5e0` / 2026-12-12 v11 완료 [되돌리기]·`✓ 완료됨` `72a6123` / 2026-12-11 v10 성취자 인박스 / 2026-12-09 메모칸 확대·시점 탭 바 분리 `840e5d5` / 같은 날 사진·단축키·여백 `5a5e5ee`·`1369aec` / 꼬리표 관리 / 넓은 화면 중앙 모달 `c28f8f9` / 그 전 2026-12-08 기기 간 동기화 수정 `2cb602e`).
 
 **폰트**: 헤더 워드마크는 [Nanum Brush Script](https://fonts.google.com/specimen/Nanum+Brush+Script)(SIL Open Font License 1.1)에서 `성취자 인박스` 여섯 글자만 `pyftsubset`으로 잘라(base64 woff) `index.html`의 `@font-face`에 심었다. 글자를 더 쓰려면:
 
