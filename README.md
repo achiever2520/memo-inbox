@@ -142,7 +142,8 @@ git push -u origin main && git push origin main:gh-pages
   - `verify_sync.py` **43/43** — 테이블만 저장, **`updateUser` 호출 0회**, 메타데이터 스냅샷 0바이트, 기기 2대 메모·꼬리표·삭제 전파, 기기에만 있던 메모 합치기, 42501일 때 메타데이터로 도망가지 않고 경고 후 **권한 회복 시 재시도 성공**, 레거시 메타데이터 읽기 전용 병합, 콘솔 오류 0.
   - 회귀: `verify_v10` **143/143**, `verify_star_merge` **166/166**, `verify_horizon` **45/45**, `verify_fab` **70/70**, `verify` **28/28**, `verify_modal` **51/51**, `verify_tags` **40/40**, `verify_media_keys` **96/96**, `verify_undo_done` **87/87**, `verify_ios_keyboard` **29/29**.
   - 라이브(`https://achiever2520.github.io/memo-inbox/`) Playwright: 콘솔 에러 0, 메모 작성·새로고침 유지, `index.html`에 `auth.updateUser(` 호출 0곳.
-- **남은 일**: 이 배포 전에 구버전이 다시 써 넣은 `user_metadata.memo_inbox_items`(117,714바이트)를 한 번 지워야 토큰이 정상 크기로 돌아온다. 백업은 `downloads/memo_inbox_state_backup_20261217_pre_v15.json` + `public.memo_inbox` 동일 39건.
+- **실제 계정 라이브 로그인 검증** (`scratch/verify_live_login_v15.py`, 13/13 PASS) — `user_metadata.memo_inbox_items` 정리 직후 실제 세션(JWT **21,218바이트**, 이전 147,399)으로 라이브 페이지에 접속해 ①테이블에서 기존 **39건**이 내려오고 ②검증 메모를 쓰면 테이블이 **40건**이 되고 ③새로고침 뒤에도 40건 ④삭제하면 원래 39건 id 그대로 복구, ⑤페이지가 `PATCH /auth/v1/user`를 **0회** 호출, ⑥콘솔 에러 0.
+- **주의 — 구버전 탭이 남아 있으면 메타데이터가 다시 찬다**: 배포 뒤에도 12/15자 옛 상태(`goals:null`)를 든 v14 탭/PWA가 25초마다 `updateUser`로 `memo_inbox_items`(141KB)를 되살리는 것을 관측했다(그 클라이언트는 `tableState`가 `missing`으로 고정된 채 테이블을 보지 않는다). **메모 인박스를 완전히 닫고 다시 열면**(맥은 `Cmd+Shift+R`) v15가 받아져 멈춘다. 그 뒤 `user_metadata.memo_inbox_items`를 정리하면 24KB(`content_inbox_state`만)로 유지된다. 백업: `downloads/memo_inbox_state_backup_20261217_pre_v15.json`(테이블 행 전체) · `downloads/supabase_user_metadata_memo_inbox_20261217_prepurge.json`(메타데이터 스냅샷).
 
 ## 검증 결과 (2026-12-16 — v14: FAB를 누르면 iOS 키보드가 즉시 올라오게)
 

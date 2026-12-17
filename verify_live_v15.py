@@ -35,8 +35,9 @@ def main():
     check("sw.js 캐시 memo-inbox-v15", "memo-inbox-v15" in sw, sw.split("\n")[1] if sw else "")
     calls = [ln for ln in html.split("\n") if "auth.updateUser(" in ln and not ln.strip().startswith("//")]
     check("라이브 코드에 auth.updateUser 호출 0곳", len(calls) == 0, calls[:2])
-    check("라이브 코드에 'memo_inbox_items' 쓰기 없음",
-          not re.search(r"updateUser\s*\(\s*\{\s*data\s*:\s*\{\s*memo_inbox_items", html))
+    code_only = "\n".join(ln for ln in html.split("\n") if not ln.strip().startswith("//"))
+    check("라이브 코드에 'memo_inbox_items' 쓰기 없음(주석 제외)",
+          not re.search(r"updateUser\s*\(\s*\{\s*data\s*:\s*\{\s*memo_inbox_items", code_only))
     check("라이브 코드가 memo_inbox 테이블 upsert 사용", 'from("memo_inbox").upsert' in html)
 
     errs = []
