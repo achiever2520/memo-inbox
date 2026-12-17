@@ -64,19 +64,24 @@
 
 - 프로젝트: `https://bdppkxapsetbbjjpqmah.supabase.co` (훅팟과 같은 프로젝트, publishable key는 `index.html`의 `SB_KEY`)
 - `@supabase/supabase-js@2`(jsDelivr) 로드 후 이메일+비밀번호 로그인/회원가입. CDN·오프라인이면 **게스트 모드**로 그대로 동작(localStorage).
-- **이중 저장** (2026-12-08 순서 개편)
-  1. `public.memo_inbox` 테이블 upsert — **가장 먼저, 독립 수행**. 실패해도 아래로 넘어간다(테이블이 없거나 권한이 막혀 있으면 `tableState="missing"`).
-  2. `auth.updateUser({ data: { memo_inbox_items } })` — 계정 메타데이터. 테이블이 없거나 권한이 막혀 있어도 항상 동작하는 저장소.
-  둘 중 하나만 성공해도 `☁️ 동기화됨`, 둘 다 실패할 때만 `⚠️ 저장 실패`.
-- 로그인 시 **`auth.getUser()`로 서버의 최신 계정 데이터**를 받아 테이블·메타데이터·로컬을 **항목 단위로 병합**(`id`별 최신 `upd`, 삭제는 90일 tombstone). `getSession()`이 주는 토큰 캐시의 `user_metadata`는 로그인 당시 값이라, 그것만 믿으면 다른 기기에서 추가한 메모가 보이지 않는다.
+- **저장소는 `public.memo_inbox` 테이블 하나** (2026-12-17 v15 — `auth.updateUser` 저장 경로 **완전 제거**)
+  - `pushRemote()`는 `public.memo_inbox` upsert만 한다. 성공하면 `☁️ 동기화됨`, 실패하면 `⚠️ 저장 실패`(+ `accountState`에 권한 안내). 테이블이 아예 없는 오류(`42P01`·`PGRST205`)만 `tableState="missing"`으로 확정하고, 권한(42501)·네트워크 오류는 **다음 동기화에서 다시 시도**한다.
+  - ⛔ `auth.updateUser({ data:{ memo_inbox_items } })`는 쓰지 않는다. 계정 메타데이터는 JWT에 그대로 실려 117KB까지 비대해졌고, 그 토큰이 HTTP 헤더 한도를 넘겨 같은 프로젝트의 `my-finance` 로그인이 `Failed to fetch` / Cloudflare `400 Request Header Or Cookie Too Large`로 막혔다(2026-12-17).
+- 로그인 시 `public.memo_inbox`의 `state`를 읽어 로컬과 **항목 단위로 병합**(`id`별 최신 `upd`, 삭제는 90일 tombstone). 예전 버전이 `user_metadata`에 남긴 스냅샷은 **읽기 전용**으로만 병합에 참여하고, 이 앱은 그쪽에 절대 쓰지 않는다.
 - 이 기기에만 있는 메모가 있으면 병합 결과를 서버로 다시 올린다. 창이 다시 보일 때·25초마다 확인하고, 헤더의 **☁️를 누르면 즉시 pull+push** 후 토스트로 결과를 알려 준다.
-- 로그인 시 테이블·메타데이터·로컬을 항목 단위로 병합 — 위 참고.
 - 2026-12-03 확인: 이메일 로그인 켜짐, **가입 즉시 로그인**(`mailer_autoconfirm: true`), **카카오 제공자 켜짐**, Google 제공자는 꺼짐.
-- 2026-12-08 확인: `memo_inbox` 테이블은 **존재하지만 anon 역할에 권한이 없어** REST 조회가 `401 / 42501 permission denied`로 막힌다(authenticated도 같을 가능성이 큼). 그래서 지금은 계정 메타데이터로 동기화되고, 아래 GRANT를 실행하면 테이블 2차 백업도 살아난다.
+- 2026-12-17 확인: `public.memo_inbox`는 `authenticated`에 권한이 **없었고**(`42501`), 사용자가 SQL Editor에서 아래 GRANT·RLS를 실행해 열었다. anon 역할은 여전히 막혀 있다(로그인 필수).
 
 ```sql
--- 테이블 2차 백업을 살리려면 (Supabase 대시보드 → SQL Editor)
+-- 테이블 저장을 쓰려면 (Supabase 대시보드 → SQL Editor, 2026-12-17 사용자 실행 완료)
 grant select, insert, update, delete on public.memo_inbox to authenticated;
+alter table public.memo_inbox enable row level security;
+drop policy if exists "own memo select" on public.memo_inbox;
+create policy "own memo select" on public.memo_inbox for select using (auth.uid() = user_id);
+drop policy if exists "own memo insert" on public.memo_inbox;
+create policy "own memo insert" on public.memo_inbox for insert with check (auth.uid() = user_id);
+drop policy if exists "own memo update" on public.memo_inbox;
+create policy "own memo update" on public.memo_inbox for update using (auth.uid() = user_id) with check (auth.uid() = user_id);
 ```
 
 ### 카카오 로그인 (2026-12-03 추가)
@@ -85,7 +90,7 @@ grant select, insert, update, delete on public.memo_inbox to authenticated;
 - 취소하거나 실패해서 `#error=…`로 돌아오면 모달을 다시 열어 한국어로 안내하고 해시는 지운다(`handleOAuthReturn`).
 - **Supabase 대시보드 Authentication → URL Configuration → Redirect URLs**에 `https://achiever2520.github.io/memo-inbox/**`가 있어야 로그인 후 이 페이지로 돌아온다(없으면 `Site URL`로 떨어진다).
 
-### `memo_inbox` 테이블 (선택, 만들면 2차 백업 활성화)
+### `memo_inbox` 테이블 (이제 유일한 저장소 — 필수)
 
 ```sql
 create table if not exists public.memo_inbox (
@@ -101,7 +106,7 @@ create policy "own memo update" on public.memo_inbox for update using (auth.uid(
 
 ## 배포 (GitHub Pages / Vercel 등 정적 호스팅)
 
-**라이브**: https://achiever2520.github.io/memo-inbox/ — 저장소 `achiever2520/memo-inbox`(public), `main`·`gh-pages` 두 브랜치에 같은 내용이 올라가 있고 Pages는 `gh-pages` 루트를 서빙한다(2026-12-16 v13 iOS 키보드·상단 ✓ 저장 `81d0ca8` / 같은 날 v12 우측 하단 FAB·바로 쓰기 `6b1a5e0` / 2026-12-12 v11 완료 [되돌리기]·`✓ 완료됨` `72a6123` / 2026-12-11 v10 성취자 인박스 / 2026-12-09 메모칸 확대·시점 탭 바 분리 `840e5d5` / 같은 날 사진·단축키·여백 `5a5e5ee`·`1369aec` / 꼬리표 관리 / 넓은 화면 중앙 모달 `c28f8f9` / 그 전 2026-12-08 기기 간 동기화 수정 `2cb602e`).
+**라이브**: https://achiever2520.github.io/memo-inbox/ — 저장소 `achiever2520/memo-inbox`(public), `main`·`gh-pages` 두 브랜치에 같은 내용이 올라가 있고 Pages는 `gh-pages` 루트를 서빙한다(2026-12-17 v15 user_metadata 저장 제거·테이블 전용 / 2026-12-16 v13 iOS 키보드·상단 ✓ 저장 `81d0ca8` / 같은 날 v12 우측 하단 FAB·바로 쓰기 `6b1a5e0` / 2026-12-12 v11 완료 [되돌리기]·`✓ 완료됨` `72a6123` / 2026-12-11 v10 성취자 인박스 / 2026-12-09 메모칸 확대·시점 탭 바 분리 `840e5d5` / 같은 날 사진·단축키·여백 `5a5e5ee`·`1369aec` / 꼬리표 관리 / 넓은 화면 중앙 모달 `c28f8f9` / 그 전 2026-12-08 기기 간 동기화 수정 `2cb602e`).
 
 **폰트**: 헤더 워드마크는 [Nanum Brush Script](https://fonts.google.com/specimen/Nanum+Brush+Script)(SIL Open Font License 1.1)에서 `성취자 인박스` 여섯 글자만 `pyftsubset`으로 잘라(base64 woff) `index.html`의 `@font-face`에 심었다. 글자를 더 쓰려면:
 
@@ -121,6 +126,23 @@ git push -u origin main && git push origin main:gh-pages
 ```
 
 배포 후 URL을 폰 사파리에서 열고 **공유 → 홈 화면에 추가**. 아이콘·이름이 잡히고, 열면 앱처럼 전체 화면으로 뜬다.
+
+## 검증 결과 (2026-12-17 — v15: `auth.updateUser` 제거, `memo_inbox` 테이블 전용)
+
+사은 님 요청: **"메모 인박스가 user_metadata에 저장해서 JWT가 100KB+로 커지고, 같은 Supabase 프로젝트를 쓰는 my-finance까지 `Failed to fetch`로 죽는다 — 메타데이터 저장을 없애고 테이블만 쓰게 해 달라."**
+
+- **원인**: `pushRemote()`가 ① 테이블 upsert와 함께 ② `auth.updateUser({ data:{ memo_inbox_items } })`를 무조건 호출했다. 계정 메타데이터는 access token(JWT) claim에 그대로 실려 메모 39건 기준 **117,714바이트**까지 커졌고, 그 토큰이 헤더 한도를 넘겨 같은 프로젝트 앱의 로그인·REST가 끊겼다(실제 토큰 147,399바이트, Cloudflare `400 Request Header Or Cookie Too Large`).
+- **수정**:
+  - `pushRemote()`에서 `updateUser` 호출을 **완전히 삭제**. 저장은 `public.memo_inbox` upsert 하나만. 실패는 숨기지 않고 `⚠️ 저장 실패`(title: "… · 눌러서 다시 시도") + 계정 패널 "⚠️ 서버 저장이 막혀 있어요 — Supabase memo_inbox 권한 확인 필요"로 표시.
+  - `tableState` 고정(`missing`) 제거 — 테이블이 없는 오류(`42P01`·`PGRST205`)만 확정, **권한(42501)·네트워크 오류는 다음 동기화에서 재시도**해 권한을 나중에 열어도 새로고침 없이 살아난다.
+  - `pullRemote()`는 테이블 최우선, 예전 버전이 `user_metadata`에 남긴 스냅샷은 **읽기 전용** 병합으로만 유지(쓰기 없음).
+  - `memo_inbox_v1` 로컬 키·기존 39건·꼬리표(`memo_inbox_shortcuts_v1`)·UI/UX·단축키는 손대지 않았다. `sw.js` 캐시 `memo-inbox-v15`.
+- **권한 선행 작업**: `public.memo_inbox`는 `authenticated` 권한이 없어(`42501`) 사용자가 SQL Editor에서 GRANT·RLS 6줄을 실행했다(위 "계정·저장" 절). 임시 테스트 계정으로 실행 전 `42501` → 실행 후 통과를 확인.
+- **검증** (모두 PASS)
+  - `verify_sync.py` **43/43** — 테이블만 저장, **`updateUser` 호출 0회**, 메타데이터 스냅샷 0바이트, 기기 2대 메모·꼬리표·삭제 전파, 기기에만 있던 메모 합치기, 42501일 때 메타데이터로 도망가지 않고 경고 후 **권한 회복 시 재시도 성공**, 레거시 메타데이터 읽기 전용 병합, 콘솔 오류 0.
+  - 회귀: `verify_v10` **143/143**, `verify_star_merge` **166/166**, `verify_horizon` **45/45**, `verify_fab` **70/70**, `verify` **28/28**, `verify_modal` **51/51**, `verify_tags` **40/40**, `verify_media_keys` **96/96**, `verify_undo_done` **87/87**, `verify_ios_keyboard` **29/29**.
+  - 라이브(`https://achiever2520.github.io/memo-inbox/`) Playwright: 콘솔 에러 0, 메모 작성·새로고침 유지, `index.html`에 `auth.updateUser(` 호출 0곳.
+- **남은 일**: 이 배포 전에 구버전이 다시 써 넣은 `user_metadata.memo_inbox_items`(117,714바이트)를 한 번 지워야 토큰이 정상 크기로 돌아온다. 백업은 `downloads/memo_inbox_state_backup_20261217_pre_v15.json` + `public.memo_inbox` 동일 39건.
 
 ## 검증 결과 (2026-12-16 — v14: FAB를 누르면 iOS 키보드가 즉시 올라오게)
 

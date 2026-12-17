@@ -576,8 +576,8 @@ def sync_star_merge(browser):
     import verify_sync as vs
     errs_a, errs_b = [], []
     vs.reset_server()
-    old_here, old_port = vs.HERE, vs.PORT
-    vs.HERE, vs.PORT = HERE, PORT
+    old_here, old_port, old_force = vs.HERE, vs.PORT, vs.FORCE_PORT
+    vs.HERE, vs.PORT, vs.FORCE_PORT = HERE, PORT, PORT
     try:
         ctx_a, a = vs.new_device(browser, stale_meta={}, errors=errs_a)
         a.click("#draftStar")
@@ -585,8 +585,8 @@ def sync_star_merge(browser):
         a.press("#input", "Enter")
         a.wait_for_timeout(2200)
         st = vs.read_server()
-        items = (st["meta"].get("memo_inbox_items") or {}).get("items", [])
-        check("동기화: 별이 서버 스냅샷에 실림", any(i.get("star") is True for i in items), items)
+        items = ((st["table"].get("u1") or {}).get("items")) or []
+        check("동기화: 별이 서버(테이블) 스냅샷에 실림", any(i.get("star") is True for i in items), items)
 
         ctx_b, b = vs.new_device(browser, stale_meta={}, errors=errs_b)
         b.wait_for_timeout(1600)
@@ -620,7 +620,7 @@ def sync_star_merge(browser):
         check("동기화: B 콘솔 오류 0", len(errs_b) == 0, errs_b[:3])
         ctx_a.close(); ctx_b.close()
     finally:
-        vs.HERE, vs.PORT = old_here, old_port
+        vs.HERE, vs.PORT, vs.FORCE_PORT = old_here, old_port, old_force
 
 
 # ══════════════════════════════════════════════════════════════

@@ -296,9 +296,10 @@ def desktop_ui(browser):
 def sync_horizon(browser):
     errs_a, errs_b = [], []
     vs.reset_server()
-    old_ctx = vs.HERE
+    old_ctx, old_force = vs.HERE, vs.FORCE_PORT
     vs.HERE = HERE
     vs.PORT = PORT
+    vs.FORCE_PORT = PORT
     try:
         ctx_a, a = vs.new_device(browser, stale_meta={}, errors=errs_a)
         a.evaluate("() => document.querySelector('#hpick .hbtn[data-h=\"tomorrow\"]').click()")
@@ -313,9 +314,9 @@ def sync_horizon(browser):
         a.press("#input", "Enter")
         a.wait_for_timeout(2200)
         st = vs.read_server()
-        items = (st["meta"].get("memo_inbox_items") or {}).get("items", [])
+        items = ((st["table"].get("u1") or {}).get("items")) or []
         hs = {i["text"]: i.get("horizon") for i in items}
-        check("동기화: 시점이 서버 스냅샷에 실림",
+        check("동기화: 시점이 서버(테이블) 스냅샷에 실림",
               hs.get("기기 A 두 번째 — 5년 뒤") == "five_years", hs)
 
         ctx_b, b = vs.new_device(browser, stale_meta={}, errors=errs_b)
@@ -347,6 +348,7 @@ def sync_horizon(browser):
         ctx_a.close(); ctx_b.close()
     finally:
         vs.HERE = old_ctx
+        vs.FORCE_PORT = old_force
 
 
 def main():

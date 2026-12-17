@@ -688,7 +688,8 @@ def sync_section(browser):
     check("동기화: 메모 개수 그대로 4개", len(items(A)) == 4, len(items(A)))
     check("동기화: 별·사진·고정 그대로",
           any(i.get("star") for i in items(A)) and any(i.get("images") for i in items(A)) and any(i.get("pinned") for i in items(A)))
-    check("동기화: 서버에도 goals 저장됨", bool((srv["meta"].get("memo_inbox_items") or {}).get("goals")))
+    check("동기화: 서버(테이블)에도 goals 저장됨", bool((read_table() or {}).get("goals")), bool((read_table() or {}).get("goals")))
+    check("동기화: user_metadata에는 쓰지 않음", "memo_inbox_items" not in (srv["meta"] or {}), list((srv["meta"] or {}).keys()))
     err_check(errs, "동기화")
     # 스크린샷용
     A.screenshot(path=os.path.join(OUT, "v10_desktop.png"))
