@@ -55,6 +55,7 @@
 | `verify_v10.py` | v10 검증 — 필기체 브랜드(내장 폰트 실제 로드) · 이번 주 한 문장 · 🎯 목표(9단계·1년 진행률) · `[` 즉시 체크박스/카드 토글 · `1.` 자동 번호 · Now or Never 72시간 배너 · 미분류 UI 없음 · v9 데이터 보존·기기 두 대 병합 · 390/414/1280/1440 넘침 · 미니앱 |
 | `verify_fab.py` | FAB·바로 쓰기 시트 검증 70개 — 390/1280/360에서 56px 원형·우측 하단 고정·가려짐 없음(elementFromPoint), 스크롤·검색 중 열림, 자동 포커스, Enter 저장, **iOS 키보드 390×480·visualViewport(높이 480·offsetTop 30) 시뮬레이션에서 시트·입력칸·꼬리표·담기·상단 ✓ 모두 가시영역 안**, **메모 고치기·바로 쓰기 우측 상단 ✓ 저장(스크롤 없이 즉시 저장·닫힘)**, **메모 고치기 헤더 sticky**, 상단 초안 보존, 새로고침 뒤 메모·꼬리표·목표 보존, 콘솔 오류 0 |
 | `verify_live_v13.py` | 배포 라이브 URL에서 v13 항목 검증 12개 — HTTP 200·sw v13, 390×844 상단 카드·상단 ✓ 저장·헤더 sticky, 390×480 키보드 가시영역, visualViewport 480 mock, 스크린샷 `downloads/memo-inbox-fab/live_*.png` |
+| `verify_mkt_consent.py` | v16 검증 42개 — 광고성 정보 수신 동의: 모달 체크박스 문구·기본 미선택·'내용 보기', 💬 카톡 채널 버튼(`pf.kakao.com/_xjxcBMG`) 위치·href, 로그인 전 임시 플래그(`mi_mkt_consent_pending`), 로그인 직후 `state.marketingConsent/marketingConsentAt/email` 자동 저장(Supabase **스텁** — 실제 DB 안 건드림), 토글 OFF, 다른 기기의 늦은 OFF 병합, 39건 보존, `updateUser` 호출 0, 미동의 안내 1회, 라이브 렌더·콘솔 에러 0 |
 | `verify_ios_keyboard.py` | FAB 클릭 **동기 콜스택**에서 iOS 키보드가 즉시 뜨는지 검증 29개 — 프록시(`#iosFocusProxy`) 스타일·탭 미가로챔, 클릭 핸들러 마지막 시점에 `activeElement === quickText`·시트가 뷰포트 안·`.instant`(transition 0s), 대기 0ms 재확인, iOS visualViewport(480·offsetTop 30) 가시영역, 데스크톱 중앙 모달, 저장·닫기 뒤 포커스 정리·프록시 글자 누수 0, 데이터 보존, 콘솔 에러 0 |
 | `verify_undo_done.py` | 완료 `[되돌리기]` 토스트(4.5초·버튼·upd 갱신·Now or Never ✓) · `✓ 완료됨` 모아보기(개수·필터 조합·카드에서 되살리기·빈 화면 안내) · 기존 메모·꼬리표·목표 100% 보존 · 5해상도 넘침 · 미니앱 |
 | `make_preview.py` | `downloads/memo_inbox_preview.png` 미리보기 생성 |
@@ -126,6 +127,17 @@ git push -u origin main && git push origin main:gh-pages
 ```
 
 배포 후 URL을 폰 사파리에서 열고 **공유 → 홈 화면에 추가**. 아이콘·이름이 잡히고, 열면 앱처럼 전체 화면으로 뜬다.
+
+## 검증 결과 (2026-12-17 — v16: 광고성 정보(마케팅) 수신 동의 체크·DB 저장 · 💬 카톡 채널 버튼)
+
+- **로그인 모달** 카카오 버튼 **위**에 체크박스 — `[선택] 성취자의 유용한 콘텐츠 인사이트·무료자료·강의 소식 받기 (광고성 정보 수신 동의)` + **`내용 보기`**(수집 항목 이메일·이름 / 목적 신규 기능·무료자료·강의 소식 / 철회 시까지 / 정보통신망법 제50조). **기본 미선택**, 필수 아님.
+- **💬 성취자들 카톡 채널 추가하고 무료자료 받기** — 체크박스 아래에 `https://pf.kakao.com/_xjxcBMG`(새 창·`rel="noopener"`) 버튼. 로그인 모달과 계정 패널 두 곳.
+- **로그인 전 체크 → 로그인 직후 자동 저장**: `localStorage('mi_mkt_consent_pending')='1'`에 두었다가 로그인(카카오 OAuth 복귀 포함) 직후 `state.marketingConsent=true`·`marketingConsentAt`(ISO)·`email`을 채워 **`public.memo_inbox.state`(JSONB)에 업로드**. 저장 뒤 플래그는 지운다.
+- **언제든 ON/OFF** — 계정 패널 체크박스. 끄면 `false`·`email=""`로 저장되고, `mergeSnapshots`·`snapDiffers`가 **마지막으로 바꾼 시각이 늦은 쪽**을 따른다(다른 기기에서 끈 값도 따라옴).
+- **미동의자 안내** — 로그인 직후 미동의면 토스트 + **받기** 버튼이 기기당 한 번(`mi_mkt_prompt_v1`).
+- **데이터 보존** — `memo_inbox_v1` 키·스키마·메모 그대로. 동의 필드가 없는 예전 스냅샷은 `false`로만 읽는다. `auth.updateUser`는 계속 쓰지 않음.
+- **캐시 버스팅** — `sw.js?v=16`, 캐시 `memo-inbox-v16`.
+- **검증** — `verify_mkt_consent.py` **42/42 PASS** (로컬 8792 + 라이브), 스크린샷 `downloads/memo-inbox-v16-consent/`.
 
 ## 검증 결과 (2026-12-17 — v15: `auth.updateUser` 제거, `memo_inbox` 테이블 전용)
 
